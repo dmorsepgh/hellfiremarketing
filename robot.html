@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hellfire AI — Built For How Your Business Actually Works</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    background: #0d0718;
+    color: #fff;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    min-height: 100vh;
+    overflow: visible;
+  }
+  .hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 100vh;
+    padding: 0 7vw;
+    gap: 40px;
+    overflow: visible;
+    position: relative;
+  }
+  .hero-copy { flex: 1; max-width: 540px; }
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: #a78bfa;
+    margin-bottom: 20px;
+    background: rgba(124,58,237,.15);
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid rgba(124,58,237,.3);
+  }
+  h1 { font-size: clamp(2rem, 3.5vw, 3.4rem); font-weight: 800; line-height: 1.15; margin-bottom: 24px; }
+  h1 .accent { color: #60a5fa; }
+  .sub { font-size: 1.05rem; color: #9ca3af; line-height: 1.75; margin-bottom: 36px; max-width: 460px; }
+  .cta-wrap { display: flex; flex-direction: column; gap: 12px; max-width: 400px; }
+  .btn-primary {
+    background: #5b21b6;
+    color: #fff;
+    border: none;
+    padding: 18px 28px;
+    font-size: 1rem;
+    font-weight: 700;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background .2s, transform .1s, box-shadow .2s;
+    box-shadow: 0 4px 24px rgba(91,33,182,.4);
+  }
+  .btn-primary:hover { background: #6d28d9; transform: translateY(-2px); box-shadow: 0 8px 32px rgba(109,40,217,.5); }
+  .micro { font-size: 0.78rem; color: #6b7280; text-align: center; }
+
+  .btn-fun {
+    background: transparent;
+    color: #a78bfa;
+    border: 1px dashed #6d28d9;
+    padding: 12px 24px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all .2s;
+    letter-spacing: .3px;
+  }
+  .btn-fun:hover {
+    background: rgba(109,40,217,.15);
+    border-color: #a78bfa;
+    color: #c4b5fd;
+    transform: translateY(-1px);
+  }
+  .btn-fun.waving {
+    background: rgba(109,40,217,.2);
+    border-color: #c4b5fd;
+    color: #fff;
+  }
+
+  .robot-scene {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    height: 700px;
+    max-width: 560px;
+    overflow: visible;
+    z-index: 20;
+  }
+  .glow {
+    position: absolute;
+    width: 360px; height: 360px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(124,58,237,.3) 0%, rgba(88,28,235,.12) 40%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    animation: pulse 3s ease-in-out infinite;
+    z-index: 1;
+  }
+  @keyframes pulse {
+    0%,100% { transform: translate(-50%,-50%) scale(1); opacity:1; }
+    50%      { transform: translate(-50%,-50%) scale(1.08); opacity:.7; }
+  }
+  #robot-wrap {
+    position: relative;
+    z-index: 30;
+    will-change: transform;
+    overflow: visible;
+  }
+  .score-badge {
+    position: absolute; bottom: 70px; right: 10px;
+    background: rgba(13,7,24,.9);
+    border: 1px solid rgba(124,58,237,.4);
+    border-radius: 12px; padding: 14px 20px;
+    backdrop-filter: blur(10px); z-index: 10;
+  }
+  .score-num { font-size: 1.6rem; font-weight: 800; }
+  .score-num span { color: #9ca3af; font-size: 1rem; font-weight: 400; }
+  .score-label { font-size: 0.75rem; color: #7c3aed; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<section class="hero">
+
+  <div class="hero-copy">
+    <span class="eyebrow">Custom Software Readiness</span>
+    <h1>Software built for how<br>your business <span class="accent">actually works.</span></h1>
+    <p class="sub">Stop forcing your operations into tools made for someone else. In two minutes, see whether custom software is worth it for you — and where you're losing time today.</p>
+    <div class="cta-wrap">
+      <button class="btn-primary" id="openModal">Get your Custom Software Readiness Score — 2 min</button>
+      <p class="micro">Free &nbsp;·&nbsp; 2 minutes &nbsp;·&nbsp; Results instantly</p>
+      <button class="btn-fun" id="waveBtn" onclick="triggerWave()">👋 Say hi to the robot</button>
+    </div>
+  </div>
+
+  <div class="robot-scene" id="scene">
+    <div class="glow"></div>
+
+    <div id="robot-wrap">
+      <!-- Single SVG — all parts in one coordinate system, joints never separate -->
+      <svg id="robot" width="320" height="490" viewBox="0 0 320 490" fill="none" xmlns="http://www.w3.org/2000/svg" overflow="visible" style="overflow:visible">
+        <defs>
+          <!-- Body gradients — light source top-left -->
+          <linearGradient id="gTorso" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%"   stop-color="#9333ea"/>
+            <stop offset="40%"  stop-color="#6b21a8"/>
+            <stop offset="100%" stop-color="#2e1065"/>
+          </linearGradient>
+          <linearGradient id="gArm" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%"   stop-color="#a855f7"/>
+            <stop offset="45%"  stop-color="#7c3aed"/>
+            <stop offset="100%" stop-color="#3b0764"/>
+          </linearGradient>
+          <linearGradient id="gPanel" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%"   stop-color="#1e0a4a"/>
+            <stop offset="100%" stop-color="#0d0520"/>
+          </linearGradient>
+          <radialGradient id="gJoint" cx="35%" cy="30%" r="65%">
+            <stop offset="0%"   stop-color="#d8b4fe"/>
+            <stop offset="35%"  stop-color="#9333ea"/>
+            <stop offset="100%" stop-color="#1e0a4a"/>
+          </radialGradient>
+          <radialGradient id="gJointSm" cx="35%" cy="30%" r="65%">
+            <stop offset="0%"   stop-color="#e9d5ff"/>
+            <stop offset="50%"  stop-color="#7c3aed"/>
+            <stop offset="100%" stop-color="#1e0a4a"/>
+          </radialGradient>
+          <linearGradient id="gHead" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%"   stop-color="#a855f7"/>
+            <stop offset="50%"  stop-color="#7c3aed"/>
+            <stop offset="100%" stop-color="#2e1065"/>
+          </linearGradient>
+          <linearGradient id="gLeg" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%"   stop-color="#9333ea"/>
+            <stop offset="50%"  stop-color="#6b21a8"/>
+            <stop offset="100%" stop-color="#3b0764"/>
+          </linearGradient>
+          <linearGradient id="gFoot" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%"   stop-color="#7c3aed"/>
+            <stop offset="100%" stop-color="#1e0a4a"/>
+          </linearGradient>
+          <filter id="glow">
+            <feGaussianBlur stdDeviation="3" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+
+        <!-- shadow -->
+        <ellipse cx="160" cy="478" rx="88" ry="9" fill="rgba(88,28,235,.25)"/>
+
+        <!-- ── LEGS ── -->
+        <g id="legs">
+          <!-- left thigh -->
+          <rect x="97"  y="312" width="46" height="68" rx="12" fill="url(#gLeg)" stroke="#9333ea" stroke-width="1"/>
+          <!-- left knee -->
+          <circle cx="120" cy="316" r="13" fill="url(#gJoint)"/>
+          <circle cx="120" cy="316" r="5"  fill="#e9d5ff" opacity=".7"/>
+          <!-- left shin -->
+          <rect x="100" y="374" width="40" height="64" rx="10" fill="url(#gLeg)" stroke="#7c3aed" stroke-width="1"/>
+          <!-- left ankle -->
+          <circle cx="120" cy="375" r="10" fill="url(#gJoint)"/>
+          <!-- left foot -->
+          <rect x="88"  y="430" width="62" height="20" rx="10" fill="url(#gFoot)" stroke="#9333ea" stroke-width="1"/>
+          <rect x="96"  y="434" width="46" height="4"  rx="2"  fill="#a855f7" opacity=".3"/>
+
+          <!-- right thigh -->
+          <rect x="177" y="312" width="46" height="68" rx="12" fill="url(#gLeg)" stroke="#9333ea" stroke-width="1"/>
+          <!-- right knee -->
+          <circle cx="200" cy="316" r="13" fill="url(#gJoint)"/>
+          <circle cx="200" cy="316" r="5"  fill="#e9d5ff" opacity=".7"/>
+          <!-- right shin -->
+          <rect x="180" y="374" width="40" height="64" rx="10" fill="url(#gLeg)" stroke="#7c3aed" stroke-width="1"/>
+          <!-- right ankle -->
+          <circle cx="200" cy="375" r="10" fill="url(#gJoint)"/>
+          <!-- right foot -->
+          <rect x="170" y="430" width="62" height="20" rx="10" fill="url(#gFoot)" stroke="#9333ea" stroke-width="1"/>
+          <rect x="178" y="434" width="46" height="4"  rx="2"  fill="#a855f7" opacity=".3"/>
+        </g>
+
+        <!-- ── TORSO ── -->
+        <g id="torso">
+          <!-- waist / hip block -->
+          <rect x="92"  y="298" width="136" height="22" rx="9"  fill="url(#gPanel)" stroke="#7c3aed" stroke-width="1"/>
+          <!-- hip joint spheres -->
+          <circle cx="120" cy="309" r="12" fill="url(#gJoint)"/>
+          <circle cx="200" cy="309" r="12" fill="url(#gJoint)"/>
+
+          <!-- main torso -->
+          <rect x="82"  y="158" width="156" height="146" rx="20" fill="url(#gTorso)" stroke="#a855f7" stroke-width="1.5"/>
+          <!-- torso highlight edge -->
+          <rect x="84"  y="160" width="60"  height="140" rx="18" fill="white" opacity=".04"/>
+          <!-- chest panel recess -->
+          <rect x="102" y="178" width="116" height="76"  rx="12" fill="url(#gPanel)" stroke="#6d28d9" stroke-width="1"/>
+          <!-- panel inner bevel -->
+          <rect x="104" y="180" width="112" height="72"  rx="10" fill="none" stroke="#a855f7" stroke-width=".5" opacity=".3"/>
+
+          <!-- chest lights -->
+          <circle cx="130" cy="203" r="8" fill="#60a5fa" filter="url(#glow)">
+            <animate attributeName="opacity" values="1;.3;1" dur="2.2s" repeatCount="indefinite"/>
+          </circle>
+          <circle cx="160" cy="203" r="8" fill="#a78bfa" filter="url(#glow)">
+            <animate attributeName="opacity" values=".8;1;.8" dur="1.6s" repeatCount="indefinite"/>
+          </circle>
+          <circle cx="190" cy="203" r="8" fill="#f472b6" filter="url(#glow)">
+            <animate attributeName="opacity" values=".7;.2;.7" dur="2.8s" repeatCount="indefinite"/>
+          </circle>
+
+          <!-- vent lines -->
+          <line x1="104" y1="232" x2="216" y2="232" stroke="#6d28d9" stroke-width="1" opacity=".5"/>
+          <line x1="104" y1="242" x2="216" y2="242" stroke="#6d28d9" stroke-width="1" opacity=".3"/>
+          <line x1="104" y1="252" x2="216" y2="252" stroke="#6d28d9" stroke-width="1" opacity=".2"/>
+        </g>
+
+        <!-- ── LEFT ARM — pivots at shoulder (82, 190) ── -->
+        <g id="left-arm">
+          <!-- shoulder sphere -->
+          <circle cx="82"  cy="190" r="18" fill="url(#gJoint)"/>
+          <circle cx="76"  cy="184" r="6"  fill="#e9d5ff" opacity=".5"/>
+          <!-- shoulder cap plate -->
+          <rect x="18" y="180" width="64" height="20" rx="9" fill="url(#gArm)" stroke="#a855f7" stroke-width="1"/>
+
+          <!-- upper arm cylinder -->
+          <rect x="16" y="198" width="34" height="78" rx="12" fill="url(#gArm)" stroke="#9333ea" stroke-width="1"/>
+          <!-- arm highlight -->
+          <rect x="18" y="200" width="10" height="74" rx="5" fill="white" opacity=".07"/>
+
+          <!-- elbow sphere -->
+          <circle cx="33" cy="278" r="14" fill="url(#gJoint)"/>
+          <circle cx="28" cy="273" r="5"  fill="#e9d5ff" opacity=".5"/>
+
+          <!-- FOREARM nested — pivots at elbow (33, 278) -->
+          <g id="left-forearm">
+            <!-- forearm cylinder -->
+            <rect x="16" y="286" width="34" height="58" rx="11" fill="url(#gArm)" stroke="#9333ea" stroke-width="1"/>
+            <rect x="18" y="288" width="10" height="54" rx="5" fill="white" opacity=".07"/>
+
+            <!-- wrist sphere -->
+            <circle cx="33" cy="346" r="11" fill="url(#gJoint)"/>
+
+            <!-- HAND + FINGERS nested inside forearm -->
+            <g id="left-hand">
+              <!-- palm -->
+              <rect x="14" y="354" width="38" height="28" rx="8" fill="url(#gArm)" stroke="#a855f7" stroke-width="1"/>
+              <rect x="16" y="356" width="12" height="24" rx="4" fill="white" opacity=".06"/>
+
+              <!-- fingers — 4 fingers + thumb, fanned -->
+              <!-- thumb (rotated out to side) -->
+              <g transform="rotate(-30, 14, 358)">
+                <rect x="4"  y="354" width="10" height="22" rx="5" fill="url(#gArm)" stroke="#9333ea" stroke-width=".8"/>
+                <rect x="6"  y="372" width="6"  height="8"  rx="3" fill="url(#gArm)" stroke="#7c3aed" stroke-width=".7"/>
+              </g>
+              <!-- index -->
+              <g id="lf1" transform="rotate(-8, 20, 360)">
+                <rect x="16" y="378" width="9"  height="24" rx="4.5" fill="url(#gArm)" stroke="#9333ea" stroke-width=".8"/>
+                <rect x="17" y="399" width="7"  height="9"  rx="3.5" fill="url(#gArm)" stroke="#7c3aed" stroke-width=".7"/>
+              </g>
+              <!-- middle -->
+              <g id="lf2" transform="rotate(0, 28, 360)">
+                <rect x="24" y="378" width="9"  height="26" rx="4.5" fill="url(#gArm)" stroke="#9333ea" stroke-width=".8"/>
+                <rect x="25" y="401" width="7"  height="9"  rx="3.5" fill="url(#gArm)" stroke="#7c3aed" stroke-width=".7"/>
+              </g>
+              <!-- ring -->
+              <g id="lf3" transform="rotate(8, 36, 360)">
+                <rect x="32" y="378" width="9"  height="24" rx="4.5" fill="url(#gArm)" stroke="#9333ea" stroke-width=".8"/>
+                <rect x="33" y="399" width="7"  height="9"  rx="3.5" fill="url(#gArm)" stroke="#7c3aed" stroke-width=".7"/>
+              </g>
+              <!-- pinky -->
+              <g id="lf4" transform="rotate(16, 44, 362)">
+                <rect x="40" y="380" width="8"  height="20" rx="4"   fill="url(#gArm)" stroke="#9333ea" stroke-width=".8"/>
+                <rect x="41" y="397" width="6"  height="7"  rx="3"   fill="url(#gArm)" stroke="#7c3aed" stroke-width=".7"/>
+              </g>
+            </g>
+          </g>
+        </g>
+
+        <!-- ── RIGHT ARM — pivots at shoulder (238, 190) ── -->
+        <g id="right-arm">
+          <!-- shoulder sphere -->
+          <circle cx="238" cy="190" r="18" fill="url(#gJoint)"/>
+          <circle cx="232" cy="184" r="6"  fill="#e9d5ff" opacity=".5"/>
+          <!-- shoulder cap plate -->
+          <rect x="238" y="180" width="64" height="20" rx="9" fill="url(#gArm)" stroke="#a855f7" stroke-width="1"/>
+
+          <!-- upper arm cylinder -->
+          <rect x="270" y="198" width="34" height="78" rx="12" fill="url(#gArm)" stroke="#9333ea" stroke-width="1"/>
+          <rect x="290" y="200" width="10" height="74" rx="5"  fill="white" opacity=".07"/>
+
+          <!-- elbow sphere -->
+          <circle cx="287" cy="278" r="14" fill="url(#gJoint)"/>
+          <circle cx="282" cy="273" r="5"  fill="#e9d5ff" opacity=".5"/>
+
+          <!-- FOREARM nested — pivots at elbow (287, 278) -->
+          <g id="right-forearm">
+            <rect x="270" y="286" width="34" height="58" rx="11" fill="url(#gArm)" stroke="#9333ea" stroke-width="1"/>
+            <rect x="290" y="288" width="10" height="54" rx="5"  fill="white" opacity=".07"/>
+
+            <!-- wrist sphere -->
+            <circle cx="287" cy="346" r="11" fill="url(#gJoint)"/>
+
+            <!-- HAND + FINGERS -->
+            <g id="right-hand">
+              <!-- palm -->
+              <rect x="268" y="354" width="38" height="28" rx="8" fill="url(#gArm)" stroke="#a855f7" stroke-width="1"/>
+              <rect x="292" y="356" width="12" height="24" rx="4" fill="white" opacity=".06"/>
+
+              <!-- thumb -->
+              <g transform="rotate(30, 306, 358)">
+                <rect x="306" y="354" width="10" height="22" rx="5" fill="url(#gArm)" stroke="#9333ea" stroke-width=".8"/>
+                <rect x="307" y="372" width="6"  height="8"  rx="3" fill="url(#gArm)" stroke="#7c3aed" stroke-width=".7"/>
+              </g>
+              <!-- index -->
+              <g id="rf1" transform="rotate(8, 300, 360)">
+                <rect x="295" y="378" width="9"  height="24" rx="4.5" fill="url(#gArm)" stroke="#9333ea" stroke-width=".8"/>
+                <rect x="296" y="399" width="7"  height="9"  rx="3.5" fill="url(#gArm)" stroke="#7c3aed" stroke-width=".7"/>
+              </g>
+              <!-- middle -->
+              <g id="rf2" transform="rotate(0, 292, 360)">
+                <rect x="287" y="378" width="9"  height="26" rx="4.5" fill="url(#gArm)" stroke="#9333ea" stroke-width=".8"/>
+                <rect x="288" y="401" width="7"  height="9"  rx="3.5" fill="url(#gArm)" stroke="#7c3aed" stroke-width=".7"/>
+              </g>
+              <!-- ring -->
+              <g id="rf3" transform="rotate(-8, 284, 360)">
+                <rect x="279" y="378" width="9"  height="24" rx="4.5" fill="url(#gArm)" stroke="#9333ea" stroke-width=".8"/>
+                <rect x="280" y="399" width="7"  height="9"  rx="3.5" fill="url(#gArm)" stroke="#7c3aed" stroke-width=".7"/>
+              </g>
+              <!-- pinky -->
+              <g id="rf4" transform="rotate(-16, 276, 362)">
+                <rect x="272" y="380" width="8"  height="20" rx="4"   fill="url(#gArm)" stroke="#9333ea" stroke-width=".8"/>
+                <rect x="273" y="397" width="6"  height="7"  rx="3"   fill="url(#gArm)" stroke="#7c3aed" stroke-width=".7"/>
+              </g>
+            </g>
+          </g>
+        </g>
+
+        <!-- ── HEAD — pivots at neck (160, 156) ── -->
+        <g id="head">
+          <!-- neck cylinder -->
+          <rect x="136" y="140" width="48" height="22" rx="8" fill="url(#gArm)" stroke="#7c3aed" stroke-width="1"/>
+          <rect x="140" y="132" width="40" height="12" rx="6" fill="url(#gArm)" stroke="#9333ea" stroke-width="1"/>
+
+          <!-- head box with rounded bevel -->
+          <rect x="70"  y="44"  width="180" height="100" rx="22" fill="url(#gHead)" stroke="#a855f7" stroke-width="2"/>
+          <!-- top-left highlight face -->
+          <rect x="72"  y="46"  width="70"  height="96"  rx="20" fill="white" opacity=".05"/>
+
+          <!-- visor recess -->
+          <rect x="86"  y="60"  width="148" height="56"  rx="14" fill="url(#gPanel)" stroke="#6d28d9" stroke-width="1.5"/>
+          <rect x="88"  y="62"  width="144" height="52"  rx="12" fill="none" stroke="#a855f7" stroke-width=".5" opacity=".25"/>
+
+          <!-- left eye glow -->
+          <rect x="92"  y="68"  width="54"  height="32"  rx="10" fill="#1e0a4a"/>
+          <rect x="94"  y="70"  width="50"  height="28"  rx="8"  fill="#60a5fa" opacity=".7" filter="url(#glow)">
+            <animate attributeName="opacity" values=".7;.1;.7" dur="3.8s" repeatCount="indefinite"/>
+          </rect>
+          <!-- pupil / iris -->
+          <circle cx="119" cy="84" r="8" fill="#1e3a8a" opacity=".8"/>
+          <circle cx="119" cy="84" r="4" fill="#93c5fd"/>
+          <circle cx="121" cy="82" r="1.5" fill="white" opacity=".9"/>
+
+          <!-- right eye -->
+          <rect x="174" y="68"  width="54"  height="32"  rx="10" fill="#1e0a4a"/>
+          <rect x="176" y="70"  width="50"  height="28"  rx="8"  fill="#60a5fa" opacity=".7" filter="url(#glow)">
+            <animate attributeName="opacity" values=".7;.1;.7" dur="3.8s" begin="1.9s" repeatCount="indefinite"/>
+          </rect>
+          <circle cx="201" cy="84" r="8" fill="#1e3a8a" opacity=".8"/>
+          <circle cx="201" cy="84" r="4" fill="#93c5fd"/>
+          <circle cx="203" cy="82" r="1.5" fill="white" opacity=".9"/>
+
+          <!-- mouth grille -->
+          <rect x="100" y="108" width="120" height="24" rx="9" fill="url(#gPanel)" stroke="#6d28d9" stroke-width="1"/>
+          <rect x="108" y="113" width="5"   height="14" rx="2.5" fill="#a855f7" opacity=".9"/>
+          <rect x="118" y="110" width="5"   height="20" rx="2.5" fill="#a855f7"/>
+          <rect x="128" y="114" width="5"   height="12" rx="2.5" fill="#a855f7" opacity=".65"/>
+          <rect x="138" y="109" width="5"   height="22" rx="2.5" fill="#c084fc"/>
+          <rect x="148" y="114" width="5"   height="12" rx="2.5" fill="#a855f7" opacity=".65"/>
+          <rect x="158" y="110" width="5"   height="20" rx="2.5" fill="#a855f7"/>
+          <rect x="168" y="113" width="5"   height="14" rx="2.5" fill="#a855f7" opacity=".8"/>
+          <rect x="178" y="114" width="5"   height="12" rx="2.5" fill="#a855f7" opacity=".6"/>
+          <rect x="188" y="113" width="5"   height="14" rx="2.5" fill="#a855f7" opacity=".75"/>
+          <rect x="198" y="114" width="5"   height="12" rx="2.5" fill="#a855f7" opacity=".55"/>
+
+          <!-- antenna -->
+          <line x1="160" y1="44" x2="160" y2="16" stroke="#a855f7" stroke-width="2.5"/>
+          <circle cx="160" cy="10" r="8" fill="#c084fc" filter="url(#glow)">
+            <animate attributeName="r"       values="8;11;8"   dur="2s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="1;.4;1"   dur="2s" repeatCount="indefinite"/>
+          </circle>
+        </g>
+
+      </svg>
+    </div>
+
+    <div class="score-badge">
+      <div class="score-num">78 <span>/ 100</span></div>
+      <div class="score-label">Strong fit</div>
+    </div>
+  </div>
+
+</section>
+
+<!-- MODAL -->
+<div id="modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:100;align-items:center;justify-content:center;">
+  <div style="background:#13082a;border:1px solid #5b21b6;border-radius:14px;padding:48px;width:100%;max-width:460px;position:relative;">
+    <button onclick="document.getElementById('modal').style.display='none'" style="position:absolute;top:14px;right:18px;background:none;border:none;color:#666;font-size:1.4rem;cursor:pointer">×</button>
+    <h2 style="margin-bottom:8px;font-size:1.6rem">Get Your Readiness Score</h2>
+    <p style="color:#9ca3af;margin-bottom:28px">2 minutes. Free. No pitch call required.</p>
+    <input id="f-name"  type="text"  placeholder="Your name"             style="width:100%;background:#0d0718;border:1px solid #3b0e8a;color:#fff;padding:14px 16px;border-radius:8px;font-size:1rem;margin-bottom:12px;outline:none"/>
+    <input id="f-email" type="email" placeholder="Work email"            style="width:100%;background:#0d0718;border:1px solid #3b0e8a;color:#fff;padding:14px 16px;border-radius:8px;font-size:1rem;margin-bottom:12px;outline:none"/>
+    <input id="f-biz"   type="text"  placeholder="Company / industry"    style="width:100%;background:#0d0718;border:1px solid #3b0e8a;color:#fff;padding:14px 16px;border-radius:8px;font-size:1rem;margin-bottom:12px;outline:none"/>
+    <input id="f-pain"  type="text"  placeholder="Biggest bottleneck"    style="width:100%;background:#0d0718;border:1px solid #3b0e8a;color:#fff;padding:14px 16px;border-radius:8px;font-size:1rem;margin-bottom:20px;outline:none"/>
+    <!-- honeypot — bots fill this, humans don't see it -->
+    <input id="f-honeypot" type="text" name="website" autocomplete="off" tabindex="-1" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;" aria-hidden="true"/>
+    <button onclick="submitLead()" style="width:100%;background:#5b21b6;color:#fff;border:none;padding:16px;font-size:1rem;font-weight:700;border-radius:8px;cursor:pointer;">See My Score →</button>
+  </div>
+</div>
+
+<script>
+// Embed mode — hide copy/modal/nav, show robot only
+if (new URLSearchParams(location.search).get('embed') === '1') {
+  document.addEventListener('DOMContentLoaded', () => {
+    const hero = document.querySelector('.hero');
+    if (hero) {
+      // Hide left copy
+      const copy = hero.querySelector('.hero-copy');
+      if (copy) copy.style.display = 'none';
+      hero.style.justifyContent = 'center';
+      hero.style.minHeight = '100vh';
+      hero.style.padding = '0';
+    }
+    const nav = document.querySelector('nav');
+    if (nav) nav.style.display = 'none';
+    document.querySelector('#modal').style.display = 'none';
+    document.body.style.background = 'transparent';
+    document.documentElement.style.background = 'transparent';
+  });
+}
+
+document.getElementById('openModal').addEventListener('click', () => {
+  document.getElementById('modal').style.display = 'flex';
+});
+document.getElementById('modal').addEventListener('click', e => {
+  if (e.target === document.getElementById('modal'))
+    document.getElementById('modal').style.display = 'none';
+});
+
+// ── Mouse-driven robot animation ─────────────────────────────────
+// All parts stay connected because they're in ONE SVG coordinate system.
+// We rotate each <g> around its joint origin.
+
+const robot        = document.getElementById('robot-wrap');
+const svgEl        = document.getElementById('robot');
+const head         = document.getElementById('head');
+const leftArm      = document.getElementById('left-arm');
+const rightArm     = document.getElementById('right-arm');
+const leftForearm  = document.getElementById('left-forearm');
+const rightForearm = document.getElementById('right-forearm');
+
+// Pivot points in SVG coordinate space
+const HEAD_CX   = 160, HEAD_CY   = 156;
+const LARM_CX   =  82, LARM_CY   = 190;  // left shoulder
+const RARM_CX   = 238, RARM_CY   = 190;  // right shoulder
+const LELBOW_CX =  33, LELBOW_CY = 278;  // left elbow  (local coords)
+const RELBOW_CX = 287, RELBOW_CY = 278;  // right elbow (local coords)
+
+// shoulder(82,190)→elbow(33,278): sqrt((82-33)²+(278-190)²)=sqrt(2401+7744)≈100
+// elbow(33,278)→handtip(33,407): 407-278=129
+const L1 = 100, L2 = 125;
+
+// finger groups for curl animation
+const lFingers = ['lf1','lf2','lf3','lf4'].map(id => document.getElementById(id));
+const rFingers = ['rf1','rf2','rf3','rf4'].map(id => document.getElementById(id));
+// base rotations baked into SVG
+const lFBase = [-8, 0, 8, 16];
+const rFBase = [ 8, 0,-8,-16];
+// finger pivot x positions (approx)
+const lFPivX = [20, 28, 36, 44];
+const rFPivX = [300,292,284,276];
+
+function svgRotate(el, deg, cx, cy) {
+  el.setAttribute('transform', `rotate(${deg}, ${cx}, ${cy})`);
+}
+
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+// Convert screen coords → SVG local coords (accounts for all CSS transforms on robot-wrap)
+function toSVG(clientX, clientY) {
+  const pt = svgEl.createSVGPoint();
+  pt.x = clientX; pt.y = clientY;
+  return pt.matrixTransform(svgEl.getScreenCTM().inverse());
+}
+
+// 2-joint IK: returns shoulder rotation deg and elbow bend deg
+// sx,sy = shoulder pivot; tx,ty = target (hand tip goal); elbowSign = +1 or -1
+function ik(sx, sy, tx, ty, elbowSign) {
+  const dx = tx - sx, dy = ty - sy;
+  const D  = clamp(Math.sqrt(dx*dx + dy*dy), Math.abs(L1-L2)+1, L1+L2-1);
+
+  const baseAngle = Math.atan2(dy, dx);                         // shoulder→target angle
+
+  // law of cosines: alpha = angle at shoulder between upper arm and line to target
+  const cosAlpha = clamp((L1*L1 + D*D - L2*L2) / (2*L1*D), -1, 1);
+  const alpha    = Math.acos(cosAlpha) * elbowSign;
+
+  // shoulder SVG rotation: atan2 is 0=right 90=down; SVG 0=arm-down so subtract 90°
+  const shoulderDeg = (baseAngle + alpha) * 180/Math.PI - 90;
+
+  // law of cosines: interior angle at elbow
+  const cosGamma = clamp((L1*L1 + L2*L2 - D*D) / (2*L1*L2), -1, 1);
+  const bendDeg  = (Math.PI - Math.acos(cosGamma)) * 180/Math.PI * elbowSign;
+
+  return { shoulderDeg, bendDeg };
+}
+
+let rawMouseX = window.innerWidth  / 2;
+let rawMouseY = window.innerHeight / 2;
+let tX = 0, tY = 0, cX = 0, cY = 0;
+let mouseOnPage = true;
+
+document.addEventListener('mousemove', e => {
+  rawMouseX = e.clientX;
+  rawMouseY = e.clientY;
+  tX = (e.clientX - window.innerWidth  / 2) / (window.innerWidth  / 2);
+  tY = (e.clientY - window.innerHeight / 2) / (window.innerHeight / 2);
+  mouseOnPage = true;
+});
+document.addEventListener('mouseleave', () => { mouseOnPage = false; });
+
+// Smoothed current angles (lerped each frame toward targets)
+let lShCur=0, lShTgt=0, lElCur=0, lElTgt=0;
+let rShCur=0, rShTgt=0, rElCur=0, rElTgt=0;
+
+const MAX_REACH = L1 + L2;      // 194 — arm fully extended
+const FALLOFF   = 120;           // SVG units of transition zone beyond max reach
+let idleT = 0;
+
+function animate() {
+  cX += (tX - cX) * 0.07;
+  cY += (tY - cY) * 0.07;
+
+  robot.style.transform = `translate(${cX * 8}px, ${cY * 5}px)`;
+  svgRotate(head, cX * 14 + cY * 5, HEAD_CX, HEAD_CY);
+
+  // Convert mouse → SVG coords (accounts for robot-wrap translate)
+  const svgPt = toSVG(rawMouseX, rawMouseY);
+
+  // Distance from each shoulder to cursor in SVG space
+  const lDist = Math.sqrt((svgPt.x - LARM_CX)**2 + (svgPt.y - LARM_CY)**2);
+  const rDist = Math.sqrt((svgPt.x - RARM_CX)**2 + (svgPt.y - RARM_CY)**2);
+
+  // blend: 0 = fully tracking, 1 = fully at rest
+  // starts blending once cursor passes MAX_REACH, fully rests at MAX_REACH+FALLOFF
+  const lBlend = mouseOnPage ? clamp((lDist - MAX_REACH) / FALLOFF, 0, 1) : 1;
+  const rBlend = mouseOnPage ? clamp((rDist - MAX_REACH) / FALLOFF, 0, 1) : 1;
+
+  // gentle idle sway so arms look alive at rest
+  idleT += 0.018;
+  const idleL = Math.sin(idleT) * 6;
+  const idleR = Math.sin(idleT + 0.4) * 6;
+
+  // Left arm targets
+  if (lBlend < 1) {
+    const L = ik(LARM_CX, LARM_CY, svgPt.x, svgPt.y, -1);
+    lShTgt = L.shoulderDeg * (1 - lBlend) + idleL * lBlend;
+    lElTgt = L.bendDeg     * (1 - lBlend);
+  } else {
+    lShTgt = idleL;
+    lElTgt = 0;
+  }
+
+  // Right arm targets
+  if (rBlend < 1) {
+    const R = ik(RARM_CX, RARM_CY, svgPt.x, svgPt.y, +1);
+    rShTgt = R.shoulderDeg * (1 - rBlend) + idleR * rBlend;
+    rElTgt = R.bendDeg     * (1 - rBlend);
+  } else {
+    rShTgt = idleR;
+    rElTgt = 0;
+  }
+
+  // Wave override takes priority over IK/rest
+  const wave = getWaveOverride();
+  if (wave) {
+    lShTgt = wave.lSh; lElTgt = wave.lEl;
+    rShTgt = wave.rSh; rElTgt = wave.rEl;
+  }
+
+  // Tracking: fast lerp. Returning to rest: slow lerp (feels like gravity settling)
+  const lSpd = (wave || lBlend > 0.3) ? 0.05 : 0.10;
+  const rSpd = wave ? 0.14 : (rBlend > 0.3 ? 0.05 : 0.10);
+
+  lShCur += (lShTgt - lShCur) * lSpd;
+  lElCur += (lElTgt - lElCur) * lSpd;
+  rShCur += (rShTgt - rShCur) * rSpd;
+  rElCur += (rElTgt - rElCur) * rSpd;
+
+  svgRotate(leftArm,      lShCur, LARM_CX,   LARM_CY);
+  svgRotate(leftForearm,  lElCur, LELBOW_CX, LELBOW_CY);
+  svgRotate(rightArm,     rShCur, RARM_CX,   RARM_CY);
+  svgRotate(rightForearm, rElCur, RELBOW_CX, RELBOW_CY);
+
+  // Fingers: curl inward when arm is active/reaching, splay open at rest
+  const lActive = 1 - lBlend;
+  const rActive = 1 - rBlend;
+  const curlAmt = 22; // max curl degrees per finger
+  lFingers.forEach((f, i) => {
+    if (!f) return;
+    const curl = lActive * curlAmt * (0.6 + i * 0.15);
+    f.setAttribute('transform', `rotate(${lFBase[i] + curl}, ${lFPivX[i]}, 360)`);
+  });
+  rFingers.forEach((f, i) => {
+    if (!f) return;
+    const curl = rActive * curlAmt * (0.6 + i * 0.15);
+    f.setAttribute('transform', `rotate(${rFBase[i] - curl}, ${rFPivX[i]}, 360)`);
+  });
+
+  requestAnimationFrame(animate);
+}
+
+let waving = false;
+let waveT  = 0;
+
+animate();
+
+function triggerWave() {
+  if (waving) return;
+  waving = true;
+  waveT  = 0;
+  const btn = document.getElementById('waveBtn');
+  btn.textContent = '🤖 Hey there!';
+  btn.classList.add('waving');
+  setTimeout(() => {
+    btn.textContent = '👋 Say hi to the robot';
+    btn.classList.remove('waving');
+    waving = false;
+  }, 2800);
+}
+
+// Wave override — runs inside animate(), injects shoulder angles directly
+function getWaveOverride() {
+  if (!waving) return null;
+  waveT += 0.18;
+  // Right arm waves: rapid oscillation between raised and mid
+  const rWave = -130 + Math.sin(waveT * 3.5) * 40;
+  // Left arm hangs naturally during wave
+  const lWave = 15 + Math.sin(waveT * 0.8) * 6;
+  return { lSh: lWave, lEl: 0, rSh: rWave, rEl: 55 + Math.sin(waveT * 3.5) * 20 };
+}
+
+// ── Attribution & bot protection ─────────────────────────────────
+const _pageLoad = Date.now();
+
+function getAttribution() {
+  const params = new URLSearchParams(window.location.search);
+  return {
+    utm_source:   params.get('utm_source')   || '',
+    utm_medium:   params.get('utm_medium')   || '',
+    utm_campaign: params.get('utm_campaign') || '',
+    referrer:     document.referrer          || 'direct',
+    landing_url:  window.location.href,
+    user_agent:   navigator.userAgent,
+    screen:       `${screen.width}x${screen.height}`,
+    time_on_page_sec: Math.round((Date.now() - _pageLoad) / 1000)
+  };
+}
+
+function submitLead() {
+  // Bot check 1: honeypot (hidden field must be empty)
+  if (document.getElementById('f-honeypot').value !== '') return;
+
+  // Bot check 2: must have spent at least 4 seconds on page
+  const elapsed = (Date.now() - _pageLoad) / 1000;
+  if (elapsed < 4) return;
+
+  const name  = document.getElementById('f-name').value.trim();
+  const email = document.getElementById('f-email').value.trim();
+  if (!name || !email) {
+    alert('Name and email are required.');
+    return;
+  }
+
+  const payload = {
+    name,
+    email,
+    biz:    document.getElementById('f-biz').value.trim(),
+    pain:   document.getElementById('f-pain').value.trim(),
+    source: 'hellfire-robot',
+    submitted_at: new Date().toISOString(),
+    ...getAttribution()
+  };
+
+  fetch('https://hellfire.dmpgh.com/lead', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(payload)
+  }).catch(() => {});
+
+  document.getElementById('modal').style.display = 'none';
+  document.getElementById('modal').innerHTML = `
+    <div style="background:#13082a;border:1px solid #5b21b6;border-radius:14px;padding:48px;width:100%;max-width:460px;text-align:center;">
+      <div style="font-size:2.5rem;margin-bottom:16px;">🤖</div>
+      <h2 style="margin-bottom:12px;">You're in the system.</h2>
+      <p style="color:#9ca3af;">We'll be in touch within 24 hours. The robot approves.</p>
+    </div>`;
+  document.getElementById('modal').style.display = 'flex';
+  setTimeout(() => { document.getElementById('modal').style.display = 'none'; }, 4000);
+}
+</script>
+</body>
+</html>

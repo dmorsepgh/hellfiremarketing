@@ -1,0 +1,7 @@
+*.mp3
+*.mp4
+*.wav
+*.gif
+leads.jsonl
+*.env
+.DS_Store

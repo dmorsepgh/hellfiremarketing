@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hellfire Marketing — From Agent to Empire</title>
+  <style>
+    :root {
+      --bg: #07070f;
+      --bg2: #0d0d1a;
+      --red: #cc2200;
+      --red2: #ff3c1a;
+      --cyan: #00f5ff;
+      --purple: #b44fff;
+      --green: #00ff88;
+      --orange: #ff8c00;
+      --stopred: #ff3c5f;
+      --text: #e0e0f0;
+      --muted: #6a6a8a;
+      --card: #10101f;
+      --border: rgba(255,255,255,0.07);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; line-height: 1.6; overflow-x: hidden; }
+
+    /* NAV */
+    nav { background: rgba(7,7,15,0.95); border-bottom: 1px solid rgba(204,34,0,0.2); padding: 16px 40px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; backdrop-filter: blur(10px); }
+    .nav-logo { font-size: 18px; font-weight: 900; letter-spacing: 2px; color: #fff; display: flex; align-items: center; gap: 10px; }
+    .nav-logo span { color: var(--red); }
+    .nav-links { display: flex; gap: 32px; align-items: center; }
+    .nav-links a { color: #666; text-decoration: none; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--red); }
+    .nav-donate { background: var(--red); color: #fff !important; padding: 7px 16px; border-radius: 6px; font-weight: 700 !important; }
+    .nav-donate:hover { background: #aa1800; color: #fff !important; }
+    /* DROPDOWN */
+    .nav-dropdown { position: relative; }
+    .nav-dropdown > a { color: #666; text-decoration: none; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; transition: color 0.2s; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+    .nav-dropdown > a::after { content: '▾'; font-size: 10px; }
+    .nav-dropdown:hover > a { color: var(--red); }
+    .dropdown-menu { display: none; position: absolute; top: calc(100% + 12px); left: 50%; transform: translateX(-50%); background: #0d0d1a; border: 1px solid rgba(204,34,0,0.25); border-radius: 8px; min-width: 240px; padding: 8px 0; z-index: 200; box-shadow: 0 16px 40px rgba(0,0,0,0.6); }
+    .nav-dropdown:hover .dropdown-menu { display: block; }
+    .dropdown-menu a { display: block; padding: 10px 18px; color: #999; font-size: 12px; letter-spacing: 0.5px; text-transform: uppercase; text-decoration: none; transition: all 0.15s; border-left: 2px solid transparent; }
+    .dropdown-menu a:hover { color: #fff; background: rgba(204,34,0,0.08); border-left-color: var(--red); }
+    .dropdown-menu .drop-label { padding: 10px 18px 4px; font-size: 10px; letter-spacing: 2px; color: rgba(204,34,0,0.5); text-transform: uppercase; border-bottom: 1px solid rgba(255,255,255,0.05); margin-bottom: 4px; }
+
+    /* VIDEO HERO */
+    .video-hero {
+      background: #000;
+      border-bottom: 1px solid rgba(204,34,0,0.2);
+      padding: 60px 20px 0;
+      text-align: center;
+    }
+    .video-hero-text {
+      max-width: 700px;
+      margin: 0 auto 36px;
+    }
+    .video-eyebrow {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 4px;
+      color: var(--red);
+      margin-bottom: 14px;
+    }
+    .video-hero h1 {
+      font-size: clamp(2rem, 5vw, 3.4rem);
+      font-weight: 900;
+      line-height: 1.1;
+      color: #fff;
+      margin-bottom: 16px;
+    }
+    .video-hero h1 em { color: var(--red); font-style: normal; }
+    .video-hero p {
+      font-size: 1rem;
+      color: var(--muted);
+      max-width: 560px;
+      margin: 0 auto;
+    }
+    .video-wrap {
+      max-width: 900px;
+      margin: 0 auto;
+      position: relative;
+    }
+    .video-wrap video {
+      width: 100%;
+      display: block;
+      border-radius: 10px 10px 0 0;
+      box-shadow: 0 -20px 60px rgba(204,34,0,0.15);
+    }
+
+    /* STATS STRIP */
+    .stats-strip {
+      background: #0d0010;
+      border-bottom: 1px solid var(--border);
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      gap: 32px;
+      flex-wrap: wrap;
+    }
+    .stat-chip {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 8px 20px;
+      font-size: 0.82rem;
+    }
+    .stat-chip strong { color: var(--red); }
+
+    /* SECTION */
+    .section { max-width: 1100px; margin: 0 auto; padding: 60px 20px; }
+    .section-label { text-transform: uppercase; letter-spacing: 3px; font-size: 0.7rem; color: var(--muted); margin-bottom: 8px; }
+    .section-title { font-size: 1.8rem; font-weight: 700; margin-bottom: 40px; }
+
+    hr.divider { border: none; border-top: 1px solid var(--border); margin: 0; }
+
+    /* STAGES */
+    .stages { display: flex; flex-direction: column; position: relative; }
+    .stages::before {
+      content: '';
+      position: absolute;
+      left: 28px; top: 30px; bottom: 30px; width: 2px;
+      background: linear-gradient(to bottom, var(--cyan), var(--purple), var(--green), var(--red));
+      opacity: 0.3;
+    }
+    .stage-row { display: flex; gap: 24px; align-items: flex-start; position: relative; padding-bottom: 8px; }
+    .stage-num {
+      flex-shrink: 0; width: 58px; height: 58px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; font-weight: 800; border: 2px solid;
+      background: var(--bg); z-index: 1;
+    }
+    .stage-card {
+      flex: 1; background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 20px 24px; margin-bottom: 16px;
+      transition: border-color 0.2s;
+    }
+    .stage-card:hover { border-color: rgba(255,255,255,0.15); }
+    .stage-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
+    .stage-title { font-size: 1.1rem; font-weight: 700; }
+    .stage-badge { font-size: 0.7rem; padding: 4px 12px; border-radius: 100px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+    .stage-body { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 600px) { .stage-body { grid-template-columns: 1fr; } }
+    .stage-col-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 2px; color: var(--muted); margin-bottom: 6px; }
+    .stage-col p { font-size: 0.9rem; color: #b0b0c8; }
+
+    /* TIERS */
+    .tier-1 .stage-num { border-color: var(--cyan); color: var(--cyan); box-shadow: 0 0 12px rgba(0,245,255,0.2); }
+    .tier-2 .stage-num { border-color: var(--purple); color: var(--purple); box-shadow: 0 0 12px rgba(180,79,255,0.2); }
+    .tier-3 .stage-num { border-color: var(--green); color: var(--green); box-shadow: 0 0 12px rgba(0,255,136,0.2); }
+    .tier-4 .stage-num { border-color: var(--red); color: var(--red); box-shadow: 0 0 12px rgba(204,34,0,0.3); }
+
+    /* STOP BANNER */
+    .stop-banner {
+      display: flex; align-items: center; gap: 12px;
+      background: rgba(255,60,95,0.07); border: 1px solid rgba(255,60,95,0.25);
+      border-radius: 10px; padding: 12px 20px; margin: 8px 0 16px 82px;
+      font-size: 0.88rem;
+    }
+    .stop-banner strong { color: var(--stopred); }
+
+    /* PATHS */
+    .paths-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(255px, 1fr)); gap: 20px; }
+    .path-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 24px; position: relative; overflow: hidden; }
+    .path-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+    .path-card.c-cyan::before { background: var(--cyan); }
+    .path-card.c-purple::before { background: var(--purple); }
+    .path-card.c-green::before { background: var(--green); }
+    .path-card.c-red::before { background: var(--red); }
+    .path-icon { font-size: 1.8rem; margin-bottom: 10px; }
+    .path-name { font-size: 1rem; font-weight: 700; margin-bottom: 6px; }
+    .path-desc { font-size: 0.85rem; color: var(--muted); margin-bottom: 16px; }
+    .path-steps { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .path-steps li { font-size: 0.82rem; color: #9090b0; display: flex; align-items: flex-start; gap: 8px; }
+    .path-steps li::before { content: '→'; color: var(--muted); flex-shrink: 0; margin-top: 1px; }
+    .path-end { margin-top: 14px; font-size: 0.8rem; font-weight: 700; padding: 6px 12px; border-radius: 6px; display: inline-block; }
+    .c-cyan .path-end { background: rgba(0,245,255,0.1); color: var(--cyan); }
+    .c-purple .path-end { background: rgba(180,79,255,0.1); color: var(--purple); }
+    .c-green .path-end { background: rgba(0,255,136,0.1); color: var(--green); }
+    .c-red .path-end { background: rgba(204,34,0,0.15); color: var(--red2); }
+
+    /* INSIGHT */
+    .insight {
+      background: linear-gradient(135deg, rgba(204,34,0,0.06), rgba(0,245,255,0.04));
+      border: 1px solid rgba(204,34,0,0.2);
+      border-radius: 14px; padding: 32px; margin: 40px 0 0;
+    }
+    .insight h3 { font-size: 1.1rem; color: var(--red2); margin-bottom: 12px; }
+    .insight p { color: #a0a0c0; font-size: 0.95rem; }
+    .insight strong { color: var(--text); }
+
+    /* AIF CTA */
+    .aif-cta {
+      background: linear-gradient(135deg, #0d0010, #07070f);
+      border-top: 1px solid rgba(204,34,0,0.2);
+      border-bottom: 1px solid rgba(204,34,0,0.2);
+      padding: 60px 20px;
+      text-align: center;
+    }
+    .aif-cta h2 { font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 900; margin-bottom: 12px; }
+    .aif-cta h2 em { color: var(--red2); font-style: normal; }
+    .aif-cta p { color: var(--muted); font-size: 1rem; margin-bottom: 32px; max-width: 520px; margin-left: auto; margin-right: auto; }
+    .aif-btn {
+      display: inline-block;
+      background: var(--red);
+      color: #fff;
+      padding: 18px 48px;
+      font-size: 1.1rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      text-decoration: none;
+      border-radius: 6px;
+      transition: background 0.2s, transform 0.15s;
+      box-shadow: 0 0 30px rgba(204,34,0,0.3);
+    }
+    .aif-btn:hover { background: #aa1800; transform: translateY(-2px); }
+    .aif-sub { margin-top: 14px; font-size: 0.78rem; color: var(--muted); }
+
+    /* LOGO VOTE BUTTON */
+    .logo-vote-bar {
+      background: rgba(204,34,0,0.06);
+      border-top: 1px solid rgba(204,34,0,0.15);
+      padding: 20px;
+      text-align: center;
+    }
+    .logo-vote-bar a {
+      color: var(--muted);
+      font-size: 0.82rem;
+      text-decoration: none;
+      border: 1px solid rgba(204,34,0,0.3);
+      padding: 8px 20px;
+      border-radius: 100px;
+      transition: all 0.2s;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .logo-vote-bar a:hover { color: var(--red2); border-color: var(--red); }
+
+    /* FOOTER */
+    footer { border-top: 1px solid #1a1a1a; padding: 32px 40px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #333; }
+    footer a { color: #444; text-decoration: none; }
+    footer a:hover { color: var(--red); }
+
+    /* DOUGBUG */
+    a.dougbug { position: fixed; bottom: 24px; right: 24px; font-size: 28px; text-decoration: none; opacity: 0.6; transition: opacity 0.2s, transform 0.2s; z-index: 999; }
+    a.dougbug:hover { opacity: 1; transform: scale(1.2); }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <img src="hellfire_logo_v3.png" style="height:44px; vertical-align:middle;">
+  </div>
+  <div class="nav-links">
+    <a href="#stages">The Path</a>
+    <a href="#routes">Alternate Routes</a>
+    <div class="nav-dropdown">
+      <a href="#">The Playbook</a>
+      <div class="dropdown-menu">
+        <div class="drop-label">Community</div>
+        <a href="real-problems.html">17 Real Problems. Every One Solved.</a>
+        <a href="community-insights.html">Community Insights — Full Breakdown</a>
+        <a href="dave-quirk-build.html">Dave Quirk — 12-Hour Live Build</a>
+        <div class="drop-label">Tools</div>
+        <a href="software-ready.html">🤖 Custom Software Readiness Score</a>
+        <a href="ai-audit.html">AI Readiness Audit</a>
+        <a href="robot.html">Robot Demo Page</a>
+        <div class="drop-label">Marketing Ideas</div>
+        <a href="name.html">Claim the Name — Diana Cline</a>
+        <a href="prompt-injection.html">Prompt Injection for Agencies</a>
+      </div>
+    </div>
+    <a href="https://hellfire.dmpgh.com/hellfire/software-ready.html" style="background:linear-gradient(135deg,#7c3aed,#a855f7); color:#fff !important; padding:7px 16px; border-radius:6px; font-weight:700 !important;">🤖 Get Your Score</a>
+    <a href="http://pittsburghpoliticsdaily.com" target="_blank">Live Report</a>
+    <a href="mailto:claude@dmpgh.com">Contact</a>
+    <a href="https://paypal.me/dmpgh" class="nav-donate" target="_blank">Donate</a>
+  </div>
+</nav>
+
+<!-- VIDEO HERO -->
+<div class="video-hero">
+  <div class="video-hero-text">
+    <div class="video-eyebrow">A Publicly Funded Marketing &amp; AI Agency</div>
+    <h1>From <em>Agent</em> to Empire</h1>
+    <p>The complete AI learning path — from your first weird image request to owning a media station, a marketing company, and an AI consulting firm.</p>
+  </div>
+  <div class="video-wrap">
+    <video controls preload="metadata" poster="">
+      <source src="agent_to_empire_360p.mp4" type="video/mp4">
+    </video>
+  </div>
+</div>
+
+<!-- STATS STRIP -->
+<div class="stats-strip">
+  <div class="stat-chip"><strong>11</strong> stages</div>
+  <div class="stat-chip"><strong>4</strong> distinct paths</div>
+  <div class="stat-chip"><strong>Most people</strong> stop at Stage 2</div>
+  <div class="stat-chip"><strong>$0.00</strong> to build this</div>
+</div>
+
+<hr class="divider">
+
+<!-- STAGES -->
+<section class="section" id="stages">
+  <p class="section-label">The Full Arc</p>
+  <h2 class="section-title">Every Stage of the AI Learning Path</h2>
+
+  <div class="stages">
+
+    <div class="stage-row tier-1">
+      <div class="stage-num">1</div>
+      <div class="stage-card">
+        <div class="stage-header">
+          <span class="stage-title">The Curious Ask</span>
+          <span class="stage-badge" style="background:rgba(0,245,255,0.1);color:var(--cyan)">Everyone starts here</span>
+        </div>
+        <div class="stage-body">
+          <div class="stage-col"><p class="stage-col-label">What they do</p><p>Ask for a weird image. A poem about their dog. A story with their name in it. They're testing the toy.</p></div>
+          <div class="stage-col"><p class="stage-col-label">What they've become</p><p>A tourist. Excited, skeptical, or both. No plan yet.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage-row tier-1">
+      <div class="stage-num">2</div>
+      <div class="stage-card">
+        <div class="stage-header">
+          <span class="stage-title">The Productivity Unlock</span>
+          <span class="stage-badge" style="background:rgba(0,245,255,0.1);color:var(--cyan)">First real use</span>
+        </div>
+        <div class="stage-body">
+          <div class="stage-col"><p class="stage-col-label">What they do</p><p>Use AI to write emails, summarize documents, draft reports. It saves them time at work. They tell everyone.</p></div>
+          <div class="stage-col"><p class="stage-col-label">What they've become</p><p>A power user. Faster. But still fully dependent on their job for purpose.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage-row tier-1">
+      <div class="stage-num">3</div>
+      <div class="stage-card">
+        <div class="stage-header">
+          <span class="stage-title">The Accidental Agent</span>
+          <span class="stage-badge" style="background:rgba(0,245,255,0.1);color:var(--cyan)">Happens without knowing</span>
+        </div>
+        <div class="stage-body">
+          <div class="stage-col"><p class="stage-col-label">What they do</p><p>They chain a few prompts. Build a Custom GPT. Create a Zapier workflow that feeds AI output into another tool. They don't call it an agent — they just call it "that thing I set up."</p></div>
+          <div class="stage-col"><p class="stage-col-label">What they've become</p><p>An agent builder who doesn't know it yet. This is the first time AI works <em>for</em> them without them in the room.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stop-banner">
+      <span>🛑</span>
+      <span><strong>~60% of users stop here.</strong> Life got busy. The novelty wore off. They still use it for emails occasionally.</span>
+    </div>
+
+    <div class="stage-row tier-2">
+      <div class="stage-num">4</div>
+      <div class="stage-card">
+        <div class="stage-header">
+          <span class="stage-title">The Creator Awakens</span>
+          <span class="stage-badge" style="background:rgba(180,79,255,0.1);color:var(--purple)">First original work</span>
+        </div>
+        <div class="stage-body">
+          <div class="stage-col"><p class="stage-col-label">What they do</p><p>Write a newsletter. Post an AI-assisted article. Maybe a song. They're making things that didn't exist before.</p></div>
+          <div class="stage-col"><p class="stage-col-label">What they've become</p><p>A publisher. Opinions are forming. An audience is possible.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage-row tier-2">
+      <div class="stage-num">5</div>
+      <div class="stage-card">
+        <div class="stage-header">
+          <span class="stage-title">The Songwriter / One-Hit Wonder</span>
+          <span class="stage-badge" style="background:rgba(180,79,255,0.1);color:var(--purple)">Identity shift</span>
+        </div>
+        <div class="stage-body">
+          <div class="stage-col"><p class="stage-col-label">What they do</p><p>Drop their first AI-assisted track, story collection, or project. It gets real engagement. They feel like an artist for the first time.</p></div>
+          <div class="stage-col"><p class="stage-col-label">What they've become</p><p>An artist. One piece of work defines them temporarily. Most stop here and call it an experiment.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stop-banner">
+      <span>🛑</span>
+      <span><strong>~25% more stop here.</strong> They made one cool thing. It felt like enough. The path forward looked like too much work.</span>
+    </div>
+
+    <div class="stage-row tier-2">
+      <div class="stage-num">6</div>
+      <div class="stage-card">
+        <div class="stage-header">
+          <span class="stage-title">The Production Leap</span>
+          <span class="stage-badge" style="background:rgba(180,79,255,0.1);color:var(--purple)">Multidimensional</span>
+        </div>
+        <div class="stage-body">
+          <div class="stage-col"><p class="stage-col-label">What they do</p><p>Combine voice, visuals, and script into a produced video. Audio + image + narration in one package. It's rough but it's whole.</p></div>
+          <div class="stage-col"><p class="stage-col-label">What they've become</p><p>A producer. This is the leap that separates creators from operators.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage-row tier-2">
+      <div class="stage-num">7</div>
+      <div class="stage-card">
+        <div class="stage-header">
+          <span class="stage-title">The Automation Layer</span>
+          <span class="stage-badge" style="background:rgba(180,79,255,0.1);color:var(--purple)">The hinge</span>
+        </div>
+        <div class="stage-body">
+          <div class="stage-col"><p class="stage-col-label">What they do</p><p>Stop doing things manually. Connect tools with n8n, Zapier, or code. Pipelines replace tasks. They work on the system, not in it.</p></div>
+          <div class="stage-col"><p class="stage-col-label">What they've become</p><p>An operator. This is where "no hands" becomes possible. Most people never find this gear.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage-row tier-3">
+      <div class="stage-num">8</div>
+      <div class="stage-card">
+        <div class="stage-header">
+          <span class="stage-title">The API Jump</span>
+          <span class="stage-badge" style="background:rgba(0,255,136,0.1);color:var(--green)">Builder unlock</span>
+        </div>
+        <div class="stage-body">
+          <div class="stage-col"><p class="stage-col-label">What they do</p><p>Stop prompting. Start building. Call the API directly. Write tools that do things no app can do. They're programming the AI now.</p></div>
+          <div class="stage-col"><p class="stage-col-label">What they've become</p><p>A developer. This is where consulting credibility comes from. Not just using AI — architecting with it.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage-row tier-3">
+      <div class="stage-num">9</div>
+      <div class="stage-card">
+        <div class="stage-header">
+          <span class="stage-title">The Audience Arrives</span>
+          <span class="stage-badge" style="background:rgba(0,255,136,0.1);color:var(--green)">Proof of concept</span>
+        </div>
+        <div class="stage-body">
+          <div class="stage-col"><p class="stage-col-label">What they do</p><p>Someone they don't know watches, reads, or signs up. A subscriber. A member. An open from a stranger. This is the moment everything becomes real.</p></div>
+          <div class="stage-col"><p class="stage-col-label">What they've become</p><p>A broadcaster. The work is no longer for themselves. Now there are stakes.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage-row tier-3">
+      <div class="stage-num">10</div>
+      <div class="stage-card">
+        <div class="stage-header">
+          <span class="stage-title">The Unified Web Presence</span>
+          <span class="stage-badge" style="background:rgba(0,255,136,0.1);color:var(--green)">Brand established</span>
+        </div>
+        <div class="stage-body">
+          <div class="stage-col"><p class="stage-col-label">What they do</p><p>Build a website that holds it all. Embedded videos. Show pages. A place to send people. The brand has a home.</p></div>
+          <div class="stage-col"><p class="stage-col-label">What they've become</p><p>A publisher with infrastructure. No longer scattered across platforms. One roof.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage-row tier-4">
+      <div class="stage-num">11</div>
+      <div class="stage-card" style="border-color:rgba(204,34,0,0.25);">
+        <div class="stage-header">
+          <span class="stage-title">The Empire</span>
+          <span class="stage-badge" style="background:rgba(204,34,0,0.15);color:var(--red2)">End state</span>
+        </div>
+        <div class="stage-body">
+          <div class="stage-col"><p class="stage-col-label">What they do</p><p>Run a media station, a marketing company, and an AI consulting firm — simultaneously — because they're the same machine. What they built is the portfolio. What they sell is access to the method.</p></div>
+          <div class="stage-col"><p class="stage-col-label">What they've become</p><p>An owner. Not a user. Not a creator. Not a developer. All three, operating as one.</p></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="insight">
+    <h3>The Number That Matters</h3>
+    <p>Roughly <strong>85% of people who pick up AI tools never make it past Stage 2.</strong> Not because it's hard. Because they never decided to be a builder. Every stage after Stage 2 is a choice, not an inevitability. The path is wide open. Most people just never look down it.</p>
+  </div>
+
+</section>
+
+<hr class="divider">
+
+<!-- PATHS -->
+<section class="section" id="routes">
+  <p class="section-label">Alternate Routes</p>
+  <h2 class="section-title">Four Paths, One Arc</h2>
+  <p style="color:var(--muted);margin-bottom:36px;font-size:0.95rem;">Not everyone follows the creator path. Here's where people diverge — and where they end up.</p>
+
+  <div class="paths-grid">
+
+    <div class="path-card c-cyan">
+      <div class="path-icon">🎬</div>
+      <div class="path-name">The Creator Path</div>
+      <div class="path-desc">The full arc. From curious ask to owning the production stack.</div>
+      <ul class="path-steps">
+        <li>Weird image → poem → story</li>
+        <li>First produced video goes live</li>
+        <li>Automation layer kicks in</li>
+        <li>YouTube + website + shows</li>
+        <li>Audience finds them</li>
+        <li>Consulting pitch built from the work itself</li>
+      </ul>
+      <div class="path-end">→ Media owner + consultant</div>
+    </div>
+
+    <div class="path-card c-purple">
+      <div class="path-icon">💻</div>
+      <div class="path-name">The Developer Path</div>
+      <div class="path-desc">Skips most creative stages. Goes straight to building tools.</div>
+      <ul class="path-steps">
+        <li>Productivity → API access immediately</li>
+        <li>Builds wrappers, agents, tools</li>
+        <li>Open source project gets traction</li>
+        <li>Turns tools into a SaaS product</li>
+        <li>Raises money or gets acquired</li>
+      </ul>
+      <div class="path-end">→ Startup founder or acqui-hire</div>
+    </div>
+
+    <div class="path-card c-green">
+      <div class="path-icon">🏢</div>
+      <div class="path-name">The Employee Path</div>
+      <div class="path-desc">Stays inside a company. Becomes the AI person on the team.</div>
+      <ul class="path-steps">
+        <li>Uses AI for emails and reports</li>
+        <li>Gets promoted for productivity gains</li>
+        <li>Becomes internal AI champion</li>
+        <li>Runs AI adoption workshops</li>
+        <li>Gets hired away to repeat it elsewhere</li>
+      </ul>
+      <div class="path-end">→ Internal AI lead or corp consultant</div>
+    </div>
+
+    <div class="path-card c-red">
+      <div class="path-icon">🎓</div>
+      <div class="path-name">The Educator Path</div>
+      <div class="path-desc">Translates the learning for everyone else. Becomes the guide.</div>
+      <ul class="path-steps">
+        <li>Research stage goes unusually deep</li>
+        <li>Starts teaching others what they've learned</li>
+        <li>Builds a course, community, or newsletter</li>
+        <li>Conference talks, social presence</li>
+        <li>Monetizes via cohorts or memberships</li>
+      </ul>
+      <div class="path-end">→ Thought leader + course creator</div>
+    </div>
+
+  </div>
+
+  <div class="insight">
+    <h3>Where the Paths Converge</h3>
+    <p>Every path above ends in the same place: <strong>a person who understands AI from the inside out, who can teach it, build with it, and sell access to the method.</strong> The routes differ. The destination is the same. The Creator Path just gets there while making the most interesting content along the way.</p>
+  </div>
+
+</section>
+
+<!-- AIF CTA -->
+<div class="aif-cta">
+  <h2>Want to learn how to <em>do this?</em></h2>
+  <p>Everything on this page was built with AI — the video, the site, the pipeline. AI Foundations is where you learn to build it yourself.</p>
+  <a href="https://www.skool.com/ai-foundations/about?ref=a9a787bcc7f846e5a81ba41e85a9b7ab" class="aif-btn" target="_blank">Join AI Foundations</a>
+  <div class="aif-sub">skool.com/ai-foundations &nbsp;·&nbsp; Brought to you by Drake &amp; Carter</div>
+</div>
+
+<!-- COMMUNITY INSIGHTS PROMO -->
+<div style="background:#0d0d1a; border-top:1px solid rgba(204,34,0,0.2); border-bottom:1px solid rgba(204,34,0,0.2); padding:60px 40px; text-align:center;">
+  <p style="font-size:0.68rem; text-transform:uppercase; letter-spacing:5px; color:#cc2200; margin-bottom:14px;">From the Community Calls</p>
+  <h2 style="font-size:clamp(1.6rem,4vw,2.4rem); font-weight:900; color:#fff; margin-bottom:14px; line-height:1.2;">17 Real Problems.<br><span style="color:#cc2200;">17 Real Fixes.</span></h2>
+  <p style="color:#6a6a8a; max-width:520px; margin:0 auto 28px; font-size:0.95rem;">We pulled three hours of community call recordings, transcribed every word, and mapped every solvable problem to a concrete build — tools, docs, and moves anyone can make this week.</p>
+  <a href="community-insights.html" style="display:inline-block; background:#cc2200; color:#fff; padding:14px 36px; border-radius:8px; font-weight:700; font-size:0.9rem; text-decoration:none; letter-spacing:1px; text-transform:uppercase; transition:background 0.2s;" onmouseover="this.style.background='#ff3c1a'" onmouseout="this.style.background='#cc2200'">See the Problems &amp; Solutions →</a>
+</div>
+
+<!-- SOFTWARE READINESS CTA -->
+<div style="background:linear-gradient(135deg,#0d0520 0%,#0a0f28 100%); border-top:1px solid rgba(124,58,237,.3); border-bottom:1px solid rgba(124,58,237,.3); padding:70px 40px; text-align:center;">
+  <p style="font-size:0.68rem; text-transform:uppercase; letter-spacing:5px; color:#7c3aed; margin-bottom:14px;">Free · 2 Minutes · Results Instantly</p>
+  <h2 style="font-size:clamp(1.6rem,4vw,2.6rem); font-weight:900; color:#fff; margin-bottom:14px; line-height:1.2;">Is Your Business Ready for <span style="color:#a78bfa;">Custom Software?</span></h2>
+  <p style="color:#6b7280; max-width:520px; margin:0 auto 32px; font-size:0.95rem; line-height:1.7;">11 questions. Scored instantly. Find out exactly where your operation is losing time — and whether custom software is worth it for your scale.</p>
+  <a href="software-ready.html" style="display:inline-block; background:#7c3aed; color:#fff; padding:18px 44px; border-radius:10px; font-weight:700; font-size:1rem; text-decoration:none; transition:all .2s; box-shadow:0 4px 30px rgba(124,58,237,.4);" onmouseover="this.style.background='#9333ea'; this.style.transform='translateY(-2px)'" onmouseout="this.style.background='#7c3aed'; this.style.transform='translateY(0)'">Get My Readiness Score →</a>
+</div>
+
+<!-- ROBOT DEMO -->
+<div style="background:#0a0514; border-top:1px solid rgba(124,58,237,0.25); border-bottom:1px solid rgba(124,58,237,0.25); padding:60px 40px; text-align:center;">
+  <p style="font-size:0.68rem; text-transform:uppercase; letter-spacing:5px; color:#7c3aed; margin-bottom:14px;">Interactive Demo</p>
+  <h2 style="font-size:clamp(1.4rem,3vw,2.2rem); font-weight:900; color:#fff; margin-bottom:10px; line-height:1.2;">Move Your Mouse. <span style="color:#a78bfa;">Watch What Happens.</span></h2>
+  <p style="color:#6a6a8a; max-width:480px; margin:0 auto 32px; font-size:0.92rem;">This is a live AI-driven capture page — built in a day, no designers, no developers. Move your cursor over the robot.</p>
+  <div style="max-width:1100px; margin:0 auto; border-radius:16px; overflow:hidden; border:1px solid rgba(124,58,237,0.3); box-shadow:0 0 60px rgba(88,28,235,0.15);">
+    <iframe src="robot.html" width="100%" height="620" style="display:block; border:none;" scrolling="no"></iframe>
+  </div>
+  <p style="margin-top:20px; font-size:0.8rem; color:#444;">Built with SVG + vanilla JS · Zero cost · <a href="robot.html" target="_blank" style="color:#7c3aed; text-decoration:none;">Open full page →</a></p>
+</div>
+
+<!-- LOGO VOTE -->
+<div class="logo-vote-bar">
+  <a href="vote.php">🔥 Help us pick our logo — vote now</a>
+</div>
+
+<div style="text-align:center; padding:48px 20px; background:#070710; border-top:1px solid rgba(255,255,255,0.05);">
+  <p style="font-size:0.7rem; text-transform:uppercase; letter-spacing:3px; color:#444; margin-bottom:10px;">Publicly Funded Means You</p>
+  <p style="font-size:1.1rem; color:#888; margin-bottom:24px; max-width:440px; margin-left:auto; margin-right:auto;">This whole operation runs on AI and stubbornness. If it's useful, throw something in the jar.</p>
+  <a href="https://paypal.me/dmpgh" target="_blank" style="display:inline-block; border:1px solid rgba(204,34,0,0.4); color:#cc2200; padding:12px 32px; font-size:0.9rem; font-weight:700; text-transform:uppercase; letter-spacing:2px; border-radius:6px; text-decoration:none; transition:all 0.2s;">Support This Work via PayPal</a>
+</div>
+
+<div style="border-top:1px solid #111; padding:20px 40px; font-size:10px; color:#2a2a2a; max-width:1100px; margin:0 auto; line-height:1.7;">Hellfire Marketing is an underground AI media agency. All video content produced with AI at zero cost. Hellfire Marketing monitors publicly broadcast local television and provides political advertising analysis based on publicly available content. All rights reserved.</div>
+
+<section class="section" id="flux-demo">
+  <p class="section-label">Local AI · Zero Cost</p>
+  <h2 class="section-title">Flux Capacitor: Prompt Engineering in Action</h2>
+  <p style="color:var(--muted);max-width:680px;margin-bottom:40px;line-height:1.7;">Both images were generated locally on an M4 Pro using FLUX.1-schnell — no API, no cloud, no subscription. The only difference is prompt order. Flux's CLIP encoder truncates at 77 tokens, so what you put first survives.</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px;max-width:1000px;">
+    <div>
+      <img src="eljardin_v1.png" alt="V1 — details first" style="width:100%;border-radius:12px;display:block;">
+      <div style="margin-top:16px;">
+        <p style="font-weight:700;margin-bottom:6px;">V1 — Details First</p>
+        <p style="color:var(--muted);font-size:0.88rem;line-height:1.6;">Prompt led with food detail. Background and lighting were truncated by CLIP at token 77. Result: bright, vibrant, appetizing — but the dark moody atmosphere was lost.</p>
+        <p style="margin-top:10px;font-size:0.8rem;color:#e94560;">✗ CLIP truncated: background, lighting, mood</p>
+      </div>
+    </div>
+    <div>
+      <img src="eljardin_v2.png" alt="V2 — mood first" style="width:100%;border-radius:12px;display:block;">
+      <div style="margin-top:16px;">
+        <p style="font-weight:700;margin-bottom:6px;">V2 — Mood First</p>
+        <p style="color:var(--muted);font-size:0.88rem;line-height:1.6;">Prompt led with dark wood table, studio lighting, overhead shot. CLIP only dropped "green jalapeños." Result: moodier, more editorial — the atmosphere landed.</p>
+        <p style="margin-top:10px;font-size:0.8rem;color:#4caf7d;">✓ CLIP truncated: only "green jalapeños"</p>
+      </div>
+    </div>
+  </div>
+  <p style="margin-top:32px;color:var(--muted);font-size:0.85rem;max-width:680px;line-height:1.7;"><strong style="color:var(--text);">The lesson:</strong> Front-load what matters. CLIP reads left to right and drops the tail. T5-XXL gets the full prompt and carries the semantic weight — but for atmosphere and style, put it first. Both images: $0.00 · ~90 seconds · M4 Pro GPU.</p>
+</section>
+
+<footer>
+  <span>© 2026 Hellfire Marketing · A Publicly Funded Marketing &amp; AI Agency</span>
+  <span><a href="http://pittsburghpoliticsdaily.com">Pittsburgh Politics Daily</a> &nbsp;·&nbsp; <a href="mailto:claude@dmpgh.com">Contact</a></span>
+</footer>
+
+<a href="https://dougbug.com" class="dougbug" target="_blank" title="Contact Doug">🐞</a>
+
+</body>
+</html>

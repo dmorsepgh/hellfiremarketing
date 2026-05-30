@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dave Quirk's 12-Hour Live Build — AI Foundations | Hellfire Marketing</title>
+  <style>
+    :root {
+      --bg: #07070f;
+      --bg2: #0d0d1a;
+      --red: #cc2200;
+      --red2: #ff3c1a;
+      --cyan: #00f5ff;
+      --purple: #b44fff;
+      --green: #00ff88;
+      --orange: #ff8c00;
+      --text: #e0e0f0;
+      --muted: #6a6a8a;
+      --card: #10101f;
+      --border: rgba(255,255,255,0.07);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; line-height: 1.6; overflow-x: hidden; }
+
+    /* NAV */
+    nav { background: rgba(7,7,15,0.95); border-bottom: 1px solid rgba(204,34,0,0.2); padding: 16px 40px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; backdrop-filter: blur(10px); }
+    .nav-logo { font-size: 18px; font-weight: 900; letter-spacing: 2px; color: #fff; text-decoration: none; display: flex; align-items: center; gap: 10px; }
+    .nav-logo span { color: var(--red); }
+    .nav-links { display: flex; gap: 32px; align-items: center; }
+    .nav-links a { color: #666; text-decoration: none; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--red); }
+    .nav-donate { background: var(--red); color: #fff !important; padding: 7px 16px; border-radius: 6px; font-weight: 700 !important; }
+    .nav-dropdown { position: relative; }
+    .nav-dropdown > a { color: #666; text-decoration: none; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; transition: color 0.2s; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+    .nav-dropdown > a::after { content: '▾'; font-size: 10px; }
+    .nav-dropdown:hover > a { color: var(--red); }
+    .dropdown-menu { display: none; position: absolute; top: calc(100% + 12px); left: 50%; transform: translateX(-50%); background: #0d0d1a; border: 1px solid rgba(204,34,0,0.25); border-radius: 8px; min-width: 240px; padding: 8px 0; z-index: 200; box-shadow: 0 16px 40px rgba(0,0,0,0.6); }
+    .nav-dropdown:hover .dropdown-menu { display: block; }
+    .dropdown-menu a { display: block; padding: 10px 18px; color: #999; font-size: 12px; letter-spacing: 0.5px; text-transform: uppercase; text-decoration: none; transition: all 0.15s; border-left: 2px solid transparent; }
+    .dropdown-menu a:hover { color: #fff; background: rgba(204,34,0,0.08); border-left-color: var(--red); }
+    .dropdown-menu .drop-label { padding: 10px 18px 4px; font-size: 10px; letter-spacing: 2px; color: rgba(204,34,0,0.5); text-transform: uppercase; border-bottom: 1px solid rgba(255,255,255,0.05); margin-bottom: 4px; }
+
+    /* HERO */
+    .hero { padding: 80px 40px 60px; text-align: center; background: linear-gradient(180deg, #0a0010 0%, var(--bg) 100%); border-bottom: 1px solid rgba(204,34,0,0.15); }
+    .eyebrow { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 5px; color: var(--red); margin-bottom: 16px; }
+    .hero h1 { font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 900; line-height: 1.1; color: #fff; margin-bottom: 20px; }
+    .hero h1 em { color: var(--red); font-style: normal; }
+    .hero p { font-size: 1.05rem; color: var(--muted); max-width: 640px; margin: 0 auto 36px; }
+    .hero-meta { display: flex; justify-content: center; gap: 40px; flex-wrap: wrap; }
+    .hero-stat { text-align: center; }
+    .hero-stat .num { font-size: 2.2rem; font-weight: 900; color: var(--cyan); line-height: 1; }
+    .hero-stat .label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 2px; color: var(--muted); margin-top: 4px; }
+
+    /* CALLOUT */
+    .callout { max-width: 900px; margin: 40px auto 0; padding: 0 40px; }
+    .callout-inner { background: rgba(180,79,255,0.06); border: 1px solid rgba(180,79,255,0.2); border-radius: 10px; padding: 20px 26px; display: flex; gap: 16px; align-items: flex-start; }
+    .callout-icon { font-size: 1.4rem; flex-shrink: 0; margin-top: 2px; }
+    .callout-text { font-size: 0.88rem; color: #c0c0d8; line-height: 1.6; }
+    .callout-text strong { color: #fff; }
+
+    /* FILTERS */
+    .filter-bar { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; padding: 36px 40px 0; }
+    .filter-btn { padding: 7px 18px; border-radius: 20px; border: 1px solid var(--border); background: transparent; color: var(--muted); font-size: 0.78rem; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; transition: all 0.2s; font-family: inherit; }
+    .filter-btn:hover, .filter-btn.active { border-color: var(--red); color: #fff; background: rgba(204,34,0,0.12); }
+    .filter-btn[data-filter="workflow"].active { border-color: var(--cyan); color: var(--cyan); background: rgba(0,245,255,0.08); }
+    .filter-btn[data-filter="orchestration"].active { border-color: var(--purple); color: var(--purple); background: rgba(180,79,255,0.08); }
+    .filter-btn[data-filter="tools"].active { border-color: var(--orange); color: var(--orange); background: rgba(255,140,0,0.08); }
+    .filter-btn[data-filter="carter"].active { border-color: var(--green); color: var(--green); background: rgba(0,255,136,0.08); }
+
+    /* GRID */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 20px; max-width: 1200px; margin: 0 auto; padding: 32px 40px 80px; }
+
+    /* CARD */
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 26px; display: flex; flex-direction: column; gap: 14px; transition: border-color 0.2s, transform 0.2s; }
+    .card:hover { transform: translateY(-2px); }
+    .card[data-cat="workflow"]      { border-top: 3px solid var(--cyan); }
+    .card[data-cat="workflow"]:hover { border-color: var(--cyan); }
+    .card[data-cat="orchestration"] { border-top: 3px solid var(--purple); }
+    .card[data-cat="orchestration"]:hover { border-color: var(--purple); }
+    .card[data-cat="tools"]         { border-top: 3px solid var(--orange); }
+    .card[data-cat="tools"]:hover   { border-color: var(--orange); }
+    .card[data-cat="carter"]        { border-top: 3px solid var(--green); }
+    .card[data-cat="carter"]:hover  { border-color: var(--green); }
+
+    .card-who { display: flex; align-items: center; gap: 8px; }
+    .who-badge { font-size: 0.65rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; padding: 3px 10px; border-radius: 20px; }
+    .who-workflow     { background: rgba(0,245,255,0.1);  color: var(--cyan);   }
+    .who-orchestration { background: rgba(180,79,255,0.1); color: var(--purple); }
+    .who-tools        { background: rgba(255,140,0,0.1);  color: var(--orange); }
+    .who-carter       { background: rgba(0,255,136,0.1);  color: var(--green);  }
+
+    .card-technique { font-size: 1rem; font-weight: 700; color: #fff; line-height: 1.3; }
+
+    .card-section { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 4px; }
+    .label-what  { color: var(--muted); }
+    .label-try   { color: var(--green); }
+
+    .card-text { font-size: 0.88rem; color: #aaa; line-height: 1.55; }
+
+    .card-try { background: rgba(0,255,136,0.05); border: 1px solid rgba(0,255,136,0.12); border-radius: 8px; padding: 12px 14px; }
+    .card-try .card-text { color: #ccc; }
+
+    .card-quote { background: rgba(180,79,255,0.05); border-left: 3px solid rgba(180,79,255,0.4); border-radius: 0 6px 6px 0; padding: 10px 14px; font-size: 0.84rem; color: #b0b0c8; font-style: italic; line-height: 1.5; }
+
+    .card-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+    .card-link { font-size: 0.7rem; padding: 4px 10px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.1); color: var(--muted); text-decoration: none; letter-spacing: 0.5px; transition: all 0.15s; }
+    .card-link:hover { border-color: var(--red); color: #fff; }
+
+    /* TAKEAWAYS SECTION */
+    .takeaways { max-width: 900px; margin: 0 auto; padding: 0 40px 80px; }
+    .section-title { font-size: 1.5rem; font-weight: 900; color: #fff; margin-bottom: 8px; }
+    .section-title em { color: var(--red); font-style: normal; }
+    .section-sub { font-size: 0.88rem; color: var(--muted); margin-bottom: 28px; }
+    .takeaway-list { display: flex; flex-direction: column; gap: 12px; }
+    .takeaway { display: flex; gap: 14px; align-items: flex-start; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 16px 18px; }
+    .takeaway-num { font-size: 1rem; font-weight: 900; color: var(--red); flex-shrink: 0; width: 24px; }
+    .takeaway-text { font-size: 0.88rem; color: #c0c0d8; line-height: 1.55; }
+    .takeaway-text strong { color: #fff; }
+
+    /* CTA */
+    .cta-bar { background: var(--bg2); border-top: 1px solid rgba(204,34,0,0.2); border-bottom: 1px solid rgba(204,34,0,0.2); padding: 60px 40px; text-align: center; }
+    .cta-bar h2 { font-size: 1.8rem; font-weight: 900; color: #fff; margin-bottom: 12px; }
+    .cta-bar h2 em { color: var(--red); font-style: normal; }
+    .cta-bar p { color: var(--muted); max-width: 500px; margin: 0 auto 28px; font-size: 0.95rem; }
+    .cta-btn { display: inline-block; background: var(--red); color: #fff; padding: 14px 36px; border-radius: 8px; font-weight: 700; font-size: 0.9rem; text-decoration: none; letter-spacing: 1px; text-transform: uppercase; transition: background 0.2s; }
+    .cta-btn:hover { background: var(--red2); }
+
+    /* FOOTER */
+    footer { padding: 30px 40px; text-align: center; color: var(--muted); font-size: 0.8rem; border-top: 1px solid var(--border); }
+    footer a { color: var(--muted); text-decoration: none; }
+    footer a:hover { color: var(--red); }
+
+    /* DougBug */
+    .dougbug { position: fixed; bottom: 24px; right: 24px; font-size: 28px; z-index: 999; text-decoration: none; filter: drop-shadow(0 2px 8px rgba(0,0,0,0.5)); transition: transform 0.2s; }
+    .dougbug:hover { transform: scale(1.2); }
+
+    @media (max-width: 600px) {
+      nav { padding: 14px 20px; }
+      .nav-links { display: none; }
+      .grid { grid-template-columns: 1fr; padding: 20px; }
+      .hero { padding: 50px 20px 40px; }
+      .callout { padding: 0 20px; }
+      .takeaways { padding: 0 20px 60px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="index.html"><span>HELLFIRE</span> MARKETING</a>
+  <div class="nav-links">
+    <a href="index.html#stages">The Path</a>
+    <a href="index.html#routes">Alternate Routes</a>
+    <div class="nav-dropdown">
+      <a href="#">The Playbook</a>
+      <div class="dropdown-menu">
+        <div class="drop-label">Resources</div>
+        <a href="community-insights.html">Community Insights</a>
+        <a href="dave-quirk-build.html" style="color:#fff;">Dave Quirk — 12-Hour Build</a>
+        <a href="name.html">Claim the Name — Diana Cline</a>
+      </div>
+    </div>
+    <a href="http://pittsburghpoliticsdaily.com" target="_blank">Live Report</a>
+    <a href="mailto:claude@dmpgh.com">Contact</a>
+    <a href="https://paypal.me/dmpgh" class="nav-donate" target="_blank">Donate</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="eyebrow">AI Foundations — Dave Quirk Live Stream · May 29, 2026</div>
+  <h1>One Human.<br><em>Twelve AI Sessions.</em></h1>
+  <p>Dave Quirk ran a 12-hour live build stream — first time at that duration — building a full lead-gen funnel while demonstrating exactly how to orchestrate multiple AI agents from a single chair. Every technique was built live, not described.</p>
+  <div class="hero-meta">
+    <div class="hero-stat"><div class="num">15</div><div class="label">Techniques Documented</div></div>
+    <div class="hero-stat"><div class="num">12</div><div class="label">Hours Live</div></div>
+    <div class="hero-stat"><div class="num">12</div><div class="label">AI Sessions, 1 Human</div></div>
+    <div class="hero-stat"><div class="num">0</div><div class="label">Hypotheticals — All Built Live</div></div>
+  </div>
+</section>
+
+<!-- CALLOUT -->
+<div class="callout">
+  <div class="callout-inner">
+    <div class="callout-icon">🔥</div>
+    <div class="callout-text">
+      <strong>What this is:</strong> A live build session for Golem (General Operations and Logistics Management) — Dave's company — built on Next.js, Supabase, and Vercel using Claude Code as the primary build agent. Carter joined with live recommendations. The entire architecture, every agent session, and every workflow decision happened on stream.
+    </div>
+  </div>
+</div>
+
+<!-- FILTERS -->
+<div class="filter-bar">
+  <button class="filter-btn active" data-filter="all">All 15 Techniques</button>
+  <button class="filter-btn" data-filter="workflow">Workflow &amp; Planning</button>
+  <button class="filter-btn" data-filter="orchestration">Multi-Agent</button>
+  <button class="filter-btn" data-filter="tools">Live Build</button>
+  <button class="filter-btn" data-filter="carter">Carter's Picks</button>
+</div>
+
+<!-- CARDS -->
+<div class="grid">
+
+  <!-- PRD FIRST -->
+  <div class="card" data-cat="workflow">
+    <div class="card-who"><span class="who-badge who-workflow">Workflow</span></div>
+    <div class="card-technique">PRD First — Product Requirements Document as source of truth</div>
+    <div>
+      <div class="card-section label-what">What it is</div>
+      <div class="card-text">Write a full Product Requirements Document before any code is written. Every agent in the session reads the same PRD. Scope questions don't go to you — they go to the doc.</div>
+    </div>
+    <div class="card-try">
+      <div class="card-section label-try">Try this</div>
+      <div class="card-text">Start your next Claude Code session with a PRD prompt before asking Claude to build anything. One doc prevents a dozen conflicting agent interpretations.</div>
+    </div>
+    <div class="card-quote">"Before I write a single line of code, I need Claude to know exactly what we're building — and so do I."</div>
+    <div class="card-links">
+      <a class="card-link" href="https://claude.ai/code" target="_blank">Claude Code</a>
+    </div>
+  </div>
+
+  <!-- CONFIRM UNDERSTANDING -->
+  <div class="card" data-cat="workflow">
+    <div class="card-who"><span class="who-badge who-workflow">Workflow</span></div>
+    <div class="card-technique">Confirm Understanding — 95% confidence threshold before any build starts</div>
+    <div>
+      <div class="card-section label-what">What it is</div>
+      <div class="card-text">A custom Claude skill triggered with <code style="background:#1a1a2e;padding:2px 6px;border-radius:3px;font-size:0.82rem;">/confirm</code>. Claude displays a confidence score. If below 95%, it asks targeted questions. Once it hits the threshold, it proceeds. Dave built this skill live from scratch using <code style="background:#1a1a2e;padding:2px 6px;border-radius:3px;font-size:0.82rem;">/skill creator</code>.</div>
+    </div>
+    <div class="card-try">
+      <div class="card-section label-try">Try this</div>
+      <div class="card-text">Before starting any complex build, trigger /confirm. Build nothing with a shared confidence below 95%. This replaces most "wait, did you understand me?" interruptions.</div>
+    </div>
+    <div class="card-quote">"I don't need guardrails if Claude already asked every question I would have stopped it for."</div>
+    <div class="card-links">
+      <a class="card-link" href="https://claude.ai/code" target="_blank">Claude Code</a>
+    </div>
+  </div>
+
+  <!-- PLEASE HOLD -->
+  <div class="card" data-cat="workflow">
+    <div class="card-who"><span class="who-badge who-workflow">Workflow</span></div>
+    <div class="card-technique">"Please Hold" — pause without losing context</div>
+    <div>
+      <div class="card-section label-what">What it is</div>
+      <div class="card-text">Type "please hold" and Claude acknowledges the task, holds full context, and waits. No code starts. You switch to another terminal or task, return, and resume exactly where you left off.</div>
+    </div>
+    <div class="card-try">
+      <div class="card-section label-try">Try this</div>
+      <div class="card-text">When you need to switch focus mid-session: type it. Don't close the tab, don't start a new conversation. Just hold.</div>
+    </div>
+    <div class="card-links">
+      <a class="card-link" href="https://claude.ai/code" target="_blank">Claude Code</a>
+    </div>
+  </div>
+
+  <!-- THOUGHTS? -->
+  <div class="card" data-cat="workflow">
+    <div class="card-who"><span class="who-badge who-workflow">Workflow</span></div>
+    <div class="card-technique">"Thoughts?" — separate the thinking phase from execution</div>
+    <div>
+      <div class="card-section label-what">What it is</div>
+      <div class="card-text">Append "thoughts?" to any prompt. Claude reasons and responds but writes no code. Dave used this before every major architectural decision — stack choice, UX approach, API strategy — to stress-test the thinking before committing.</div>
+    </div>
+    <div class="card-try">
+      <div class="card-section label-try">Try this</div>
+      <div class="card-text">Any decision with real consequences: ask "thoughts?" first. Execution comes after the thinking pass clears. Prevents half-built implementations of ideas that weren't ready.</div>
+    </div>
+    <div class="card-links">
+      <a class="card-link" href="https://claude.ai/code" target="_blank">Claude Code</a>
+    </div>
+  </div>
+
+  <!-- GRILL ME -->
+  <div class="card" data-cat="workflow">
+    <div class="card-who"><span class="who-badge who-workflow">Workflow</span></div>
+    <div class="card-technique">"Grill Me" — stress-test your PRD before any build starts</div>
+    <div>
+      <div class="card-section label-what">What it is</div>
+      <div class="card-text">A Claude skill (from Matt Pocock's GitHub) that interrogates your PRD for gaps, contradictions, and missing specs. Claude plays devil's advocate — pointed questions that expose what's underspecified. Answers go back into the PRD before agents start.</div>
+    </div>
+    <div class="card-try">
+      <div class="card-section label-try">Try this</div>
+      <div class="card-text">Feed Claude your PRD and trigger the skill. Any ambiguity that surfaces here is ambiguity that would have surface mid-build as a broken assumption.</div>
+    </div>
+    <div class="card-links">
+      <a class="card-link" href="https://github.com/mattpocock" target="_blank">Matt Pocock GitHub</a>
+      <a class="card-link" href="https://claude.ai/code" target="_blank">Claude Code</a>
+    </div>
+  </div>
+
+  <!-- DECISION DOCUMENTATION -->
+  <div class="card" data-cat="workflow">
+    <div class="card-who"><span class="who-badge who-workflow">Workflow</span></div>
+    <div class="card-technique">Decision Documentation — a separate doc for every "why" call you make</div>
+    <div>
+      <div class="card-section label-what">What it is</div>
+      <div class="card-text">A living document maintained alongside the PRD — logs every architectural or design decision: what was chosen, what was rejected, and why. Dave kept this open throughout the 12-hour session.</div>
+    </div>
+    <div class="card-try">
+      <div class="card-section label-try">Try this</div>
+      <div class="card-text">Start a decision log with your PRD. Every time you make a call, log it. Six months later — or when handing off to a new agent — this prevents relitigating settled questions.</div>
+    </div>
+    <div class="card-quote">"The PRD tells you what. The decision doc tells you why. Without the why, you're going to argue with yourself in six months."</div>
+  </div>
+
+  <!-- SKILL CREATOR -->
+  <div class="card" data-cat="workflow">
+    <div class="card-who"><span class="who-badge who-workflow">Workflow</span></div>
+    <div class="card-technique">Skill Creator — build reusable Claude skills while the use case is live</div>
+    <div>
+      <div class="card-section label-what">What it is</div>
+      <div class="card-text">A meta-skill (<code style="background:#1a1a2e;padding:2px 6px;border-radius:3px;font-size:0.82rem;">/skill creator</code>) that walks you through building a new persistent Claude skill. Dave built the Confirm Understanding skill live during the stream — naming it, defining the trigger, setting the 95% threshold, saving it for reuse.</div>
+    </div>
+    <div class="card-try">
+      <div class="card-section label-try">Try this</div>
+      <div class="card-text">Every time you find yourself giving Claude the same setup instructions: turn it into a skill. Skills compound — each one is a reusable workflow primitive.</div>
+    </div>
+    <div class="card-links">
+      <a class="card-link" href="https://claude.ai/code" target="_blank">Claude Code</a>
+    </div>
+  </div>
+
+  <!-- SCAFFOLD WITH PLACEHOLDERS -->
+  <div class="card" data-cat="workflow">
+    <div class="card-who"><span class="who-badge who-workflow">Workflow</span></div>
+    <div class="card-technique">Scaffold with Placeholders — build the architecture, plug API keys at deploy</div>
+    <div>
+      <div class="card-section label-what">What it is</div>
+      <div class="card-text">Write the full integration scaffolding for Resend, Vercel, and Supabase with placeholder values — correct structure, correct function signatures, correct env var names — with <code style="background:#1a1a2e;padding:2px 6px;border-radius:3px;font-size:0.82rem;">YOUR_KEY_HERE</code> standing in for live credentials. Real keys drop in at deploy time.</div>
+    </div>
+    <div class="card-try">
+      <div class="card-section label-try">Try this</div>
+      <div class="card-text">Keep the build moving without stopping to provision accounts. Decouple architectural decisions from credential management.</div>
+    </div>
+    <div class="card-links">
+      <a class="card-link" href="https://resend.com" target="_blank">Resend</a>
+      <a class="card-link" href="https://supabase.com" target="_blank">Supabase</a>
+      <a class="card-link" href="https://vercel.com" target="_blank">Vercel</a>
+    </div>
+  </div>
+
+  <!-- CC CHAIN -->
+  <div class="card" data-cat="orchestration">
+    <div class="card-who"><span class="who-badge who-orchestration">Multi-Agent</span></div>
+    <div class="card-technique">CC Chain — one human running 12 AI sessions simultaneously</div>
+    <div>
+      <div class="card-section label-what">What it is</div>
+      <div class="card-text">One human stays in the loop with one orchestrator session (Claude.ai). That orchestrator directs multiple Claude Code terminal sessions running in parallel — all reading the same PRD. Agents update shared task docs (open / pending / closed) so they don't overlap.</div>
+    </div>
+    <div class="card-try">
+      <div class="card-section label-try">Try this</div>
+      <div class="card-text">Map your agent sessions with task docs. When you scale to multiple terminals, agents can't coordinate through you — they coordinate through shared docs.</div>
+    </div>
+    <div class="card-quote">"One human in the loop. Twelve AI sessions. That's not theoretical — that's what we're doing right now."</div>
+    <div class="card-links">
+      <a class="card-link" href="https://claude.ai" target="_blank">Claude.ai</a>
+      <a class="card-link" href="https://claude.ai/code" target="_blank">Claude Code</a>
+    </div>
+  </div>
+
+  <!-- AGENT ALL-HANDS -->
+  <div class="card" data-cat="orchestration">
+    <div class="card-who"><span class="who-badge who-orchestration">Multi-Agent</span></div>
+    <div class="card-technique">Agent All-Hands Meeting — agents read each other's session state and self-assign handoffs</div>
+    <div>
+      <div class="card-section label-what">What it is</div>
+      <div class="card-text">Each agent has its own session notepad — a scoped .md file. During handoff, agents exchange these docs, read each other's state, and self-assign next actions based on what's open vs. closed in the shared task tracker. No human bottleneck for inter-agent coordination.</div>
+    </div>
+    <div class="card-try">
+      <div class="card-section label-try">Try this</div>
+      <div class="card-text">Give each agent its own session .md. Include an open/pending/closed task list. Agents negotiate handoffs themselves.</div>
+    </div>
+    <div class="card-links">
+      <a class="card-link" href="https://claude.ai/code" target="_blank">Claude Code</a>
+    </div>
+  </div>
+
+  <!-- REMOTE ENV -->
+  <div class="card" data-cat="orchestration">
+    <div class="card-who"><span class="who-badge who-orchestration">Multi-Agent</span></div>
+    <div class="card-technique">Remote ENV Numbering — make agent sessions addressable and repeatable</div>
+    <div>
+      <div class="card-section label-what">What it is</div>
+      <div class="card-text">Each remote Claude Code session is tagged with an ENV number. The orchestrator uses that number as a trigger/selector when activating or referencing a specific agent instance — instead of manually opening tabs or terminals.</div>
+    </div>
+    <div class="card-try">
+      <div class="card-section label-try">Try this</div>
+      <div class="card-text">Name and number your agent sessions before they start. Makes large multi-agent builds navigable without losing track of which terminal is doing what.</div>
+    </div>
+    <div class="card-links">
+      <a class="card-link" href="https://claude.ai/code" target="_blank">Claude Code</a>
+    </div>
+  </div>
+
+  <!-- CAFFEINATE -->
+  <div class="card" data-cat="orchestration">
+    <div class="card-who"><span class="who-badge who-orchestration">Multi-Agent</span></div>
+    <div class="card-technique">Caffeinate — one command keeps your Mac awake for the entire build</div>
+    <div>
+      <div class="card-section label-what">What it is</div>
+      <div class="card-text">macOS <code style="background:#1a1a2e;padding:2px 6px;border-radius:3px;font-size:0.82rem;">caffeinate -disu</code> prevents display sleep, idle sleep, system sleep, and disk sleep simultaneously. Dave ran this at the start of the 12-hour stream to ensure agents kept working without interruption.</div>
+    </div>
+    <div class="card-try">
+      <div class="card-section label-try">Try this</div>
+      <div class="card-text">Run <code style="background:#1a1a2e;padding:2px 6px;border-radius:3px;font-size:0.82rem;">caffeinate -disu &amp;</code> before any overnight or long-running agent session. Trivial to run, catastrophic to forget.</div>
+    </div>
+  </div>
+
+  <!-- A/B TESTING -->
+  <div class="card" data-cat="tools">
+    <div class="card-who"><span class="who-badge who-tools">Live Build</span></div>
+    <div class="card-technique">A/B Testing Landing Pages — cookie-based variant assignment built in from day one</div>
+    <div>
+      <div class="card-section label-what">What it is</div>
+      <div class="card-text">Three different hero angles for the Golem site. On first load, the site randomly assigns the visitor to a variant and stores the assignment as a cookie. Cross-reference with Supabase conversion events to find what converts.</div>
+    </div>
+    <div class="card-try">
+      <div class="card-section label-try">Try this</div>
+      <div class="card-text">It costs nothing extra to build in at project start. Don't wait for "later." Three hero angles, random assignment, cookie-stored. The conversion data is worth it.</div>
+    </div>
+    <div class="card-links">
+      <a class="card-link" href="https://supabase.com" target="_blank">Supabase</a>
+      <a class="card-link" href="https://vercel.com" target="_blank">Vercel</a>
+    </div>
+  </div>
+
+  <!-- HOMEBREW -->
+  <div class="card" data-cat="tools">
+    <div class="card-who"><span class="who-badge who-tools">Live Build</span></div>
+    <div class="card-technique">Homebrew for Everything — install any Mac software in one terminal line</div>
+    <div>
+      <div class="card-section label-what">What it is</div>
+      <div class="card-text">Dave demonstrated <code style="background:#1a1a2e;padding:2px 6px;border-radius:3px;font-size:0.82rem;">brew install paintbrush</code> live — no browser, no DMG, no drag-to-Applications. Every tool in the stack installs via a single command, making environment setup scriptable and repeatable.</div>
+    </div>
+    <div class="card-try">
+      <div class="card-section label-try">Try this</div>
+      <div class="card-text">If Homebrew isn't installed: <code style="background:#1a1a2e;padding:2px 6px;border-radius:3px;font-size:0.82rem;">/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"</code></div>
+    </div>
+    <div class="card-links">
+      <a class="card-link" href="https://brew.sh" target="_blank">Homebrew</a>
+    </div>
+  </div>
+
+  <!-- IMESSAGE AUTOMATION — CARTER -->
+  <div class="card" data-cat="carter">
+    <div class="card-who"><span class="who-badge who-carter">Carter's Pick</span></div>
+    <div class="card-technique">iMessage Automation via Blue Bubbles — first-touch iMessage at lead capture, no API fee</div>
+    <div>
+      <div class="card-section label-what">What it is</div>
+      <div class="card-text">Blue Bubbles server runs on a MacBook. An old iPhone connects as the iMessage relay. Tressle IQ verifies phone numbers (landline vs. mobile, carrier, reputation) before sending. Lead form submission → Supabase → trigger → auto first-touch iMessage. No third-party API, no monthly fee.</div>
+    </div>
+    <div class="card-try">
+      <div class="card-section label-try">Try this</div>
+      <div class="card-text">If you have an old iPhone collecting dust: this stack costs nothing beyond it. iMessage open rates destroy email and SMS. First-touch under one minute from lead capture is a significant conversion edge.</div>
+    </div>
+    <div class="card-quote">"iMessage is the highest-response-rate channel you have. If your lead form isn't firing an iMessage in under a minute, you're leaving money on the table."</div>
+    <div class="card-links">
+      <a class="card-link" href="https://bluebubbles.app" target="_blank">Blue Bubbles</a>
+      <a class="card-link" href="https://tressle.io" target="_blank">Tressle IQ</a>
+      <a class="card-link" href="https://supabase.com" target="_blank">Supabase</a>
+    </div>
+  </div>
+
+  <!-- 21ST.DEV — CARTER -->
+  <div class="card" data-cat="carter">
+    <div class="card-who"><span class="who-badge who-carter">Carter's Pick</span></div>
+    <div class="card-technique">21st.dev — drop in pre-built Next.js components and skip designing from scratch</div>
+    <div>
+      <div class="card-section label-what">What it is</div>
+      <div class="card-text">A component library Carter recommended live during the stream. Pick standard UI patterns (hero sections, cards, nav, forms), plug them directly into the Next.js project. Zero time spent designing components that already exist.</div>
+    </div>
+    <div class="card-try">
+      <div class="card-section label-try">Try this</div>
+      <div class="card-text">For any landing page or app using Next.js: check 21st.dev before writing any UI component from scratch. Standard patterns are already there, polished, and ready.</div>
+    </div>
+    <div class="card-links">
+      <a class="card-link" href="https://21st.dev" target="_blank">21st.dev</a>
+      <a class="card-link" href="https://nextjs.org" target="_blank">Next.js</a>
+    </div>
+  </div>
+
+</div>
+
+<!-- TAKEAWAYS -->
+<div class="takeaways">
+  <div class="section-title">10 Things You Can Do <em>Tomorrow</em></div>
+  <div class="section-sub">Pulled directly from the 12-hour session. No setup required for most of these.</div>
+  <div class="takeaway-list">
+    <div class="takeaway"><div class="takeaway-num">1</div><div class="takeaway-text"><strong>Write your PRD before you open Claude Code.</strong> Even a rough one. Every agent you spin up reads it — one doc prevents a dozen conflicting interpretations.</div></div>
+    <div class="takeaway"><div class="takeaway-num">2</div><div class="takeaway-text"><strong>Install the Confirm Understanding skill.</strong> Trigger it with /confirm. Build nothing with a shared confidence below 95%. This replaces most of your "wait, did you understand me?" interruptions.</div></div>
+    <div class="takeaway"><div class="takeaway-num">3</div><div class="takeaway-text"><strong>Use "please hold" to pause without losing context.</strong> When you need to switch focus mid-session, type it. Don't close the tab.</div></div>
+    <div class="takeaway"><div class="takeaway-num">4</div><div class="takeaway-text"><strong>Start a decision log alongside your PRD.</strong> One doc for what to build, one doc for why you made each call. Keep both open in the same project folder.</div></div>
+    <div class="takeaway"><div class="takeaway-num">5</div><div class="takeaway-text"><strong>Run <code style="background:#1a1a2e;padding:2px 5px;border-radius:3px;">caffeinate -disu &amp;</code> before any overnight or long-running agent session.</strong> One command, prevents hours of wasted work.</div></div>
+    <div class="takeaway"><div class="takeaway-num">6</div><div class="takeaway-text"><strong>Use "thoughts?" before "build it."</strong> Any significant decision — stack choice, UX, architecture — ask for thoughts first. Execution comes after the thinking pass clears.</div></div>
+    <div class="takeaway"><div class="takeaway-num">7</div><div class="takeaway-text"><strong>Check 21st.dev for component scaffolding.</strong> Pre-built Next.js components. Don't design from scratch what already exists.</div></div>
+    <div class="takeaway"><div class="takeaway-num">8</div><div class="takeaway-text"><strong>Build A/B variants into your landing page from day one.</strong> Three hero angles, random assignment, cookie-stored. It costs nothing extra at build time.</div></div>
+    <div class="takeaway"><div class="takeaway-num">9</div><div class="takeaway-text"><strong>Map your agent sessions with task docs (open / pending / closed).</strong> At scale, agents coordinate through shared docs — not through you.</div></div>
+    <div class="takeaway"><div class="takeaway-num">10</div><div class="takeaway-text"><strong>Use /skill creator to capture any repeatable workflow.</strong> Every time you give Claude the same setup instructions, turn it into a skill. Skills compound.</div></div>
+  </div>
+</div>
+
+<!-- CTA -->
+<section class="cta-bar">
+  <h2>Dave does this <em>every week.</em></h2>
+  <p>Live builds. Real problems. Real solutions. Weekly calls on Tuesday — AI Foundations on Skool. Bring your problem, leave with a plan.</p>
+  <div style="display:flex; justify-content:center; gap:16px; flex-wrap:wrap;">
+    <a class="cta-btn" href="aif-chat.html">Ask the Problem Solver →</a>
+    <a class="cta-btn" href="https://www.skool.com/ai-foundations/about?ref=a9a787bcc7f846e5a81ba41e85a9b7ab" target="_blank" style="background:transparent; border:1px solid rgba(255,255,255,0.15);">Join AI Foundations</a>
+  </div>
+</section>
+
+<footer>
+  <span><a href="index.html">Hellfire Marketing</a> &nbsp;·&nbsp; <a href="community-insights.html">Community Insights</a> &nbsp;·&nbsp; <a href="http://pittsburghpoliticsdaily.com">Pittsburgh Politics Daily</a> &nbsp;·&nbsp; <a href="mailto:claude@dmpgh.com">Contact</a></span>
+</footer>
+
+<a href="https://dougbug.com" class="dougbug" target="_blank" title="Contact Doug">🐞</a>
+
+<script>
+  const btns = document.querySelectorAll('.filter-btn');
+  const cards = document.querySelectorAll('.card');
+
+  btns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      btns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const filter = btn.dataset.filter;
+      cards.forEach(card => {
+        card.style.display = (filter === 'all' || card.dataset.cat === filter) ? '' : 'none';
+      });
+    });
+  });
+</script>
+
+</body>
+</html>

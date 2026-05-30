@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>17 Real Problems. Every One Solved. | AI Foundations</title>
+  <meta name="description" content="One community call. Three hours. 17 real problems from real professionals — every single one mapped to a concrete solution. Free to read. No signup.">
+  <style>
+    :root {
+      --bg: #07070f;
+      --bg2: #0d0d1a;
+      --red: #cc2200;
+      --red2: #ff3c1a;
+      --cyan: #00f5ff;
+      --green: #00ff88;
+      --text: #e0e0f0;
+      --muted: #6a6a8a;
+      --card: #10101f;
+      --border: rgba(255,255,255,0.07);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; line-height: 1.6; overflow-x: hidden; }
+
+    /* NAV */
+    nav { background: rgba(7,7,15,0.95); border-bottom: 1px solid rgba(204,34,0,0.2); padding: 16px 40px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; backdrop-filter: blur(10px); }
+    .nav-logo { font-size: 18px; font-weight: 900; letter-spacing: 2px; color: #fff; text-decoration: none; display: flex; align-items: center; gap: 10px; }
+    .nav-logo span { color: var(--red); }
+    .nav-links { display: flex; gap: 32px; align-items: center; }
+    .nav-links a { color: #666; text-decoration: none; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--red); }
+    .nav-donate { background: var(--red); color: #fff !important; padding: 7px 16px; border-radius: 6px; font-weight: 700 !important; }
+
+    /* HERO */
+    .hero { padding: 60px 40px 40px; text-align: center; background: linear-gradient(180deg, #0a0010 0%, var(--bg) 100%); }
+    .eyebrow { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 5px; color: var(--red); margin-bottom: 14px; }
+    .hero h1 { font-size: clamp(2rem, 5vw, 3.4rem); font-weight: 900; line-height: 1.1; color: #fff; margin-bottom: 16px; }
+    .hero h1 em { color: var(--red); font-style: normal; }
+    .hero p { font-size: 1.05rem; color: var(--muted); max-width: 580px; margin: 0 auto 32px; }
+
+    /* VIDEO */
+    .video-wrap { max-width: 760px; margin: 0 auto; padding: 0 40px 60px; }
+    .video-wrap video { width: 100%; border-radius: 10px; box-shadow: 0 12px 60px rgba(0,0,0,0.8); border: 1px solid rgba(204,34,0,0.15); }
+
+    /* PROBLEM TEASE */
+    .tease { max-width: 860px; margin: 0 auto; padding: 0 40px 70px; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+    .tease-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px; }
+    .tease-card .who { font-size: 0.65rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+    .tease-card .problem { font-size: 0.9rem; font-weight: 600; color: #ddd; line-height: 1.4; }
+    .tease-card.kirk  { border-top: 2px solid var(--cyan); }
+    .tease-card.lee   { border-top: 2px solid var(--green); }
+    .tease-card.brian { border-top: 2px solid #ff8c00; }
+    .tease-card.brad  { border-top: 2px solid #b44fff; }
+    .tease-card.more  { border-top: 2px solid var(--red); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 8px; }
+    .tease-card.more .count { font-size: 2.4rem; font-weight: 900; color: var(--red); line-height: 1; }
+    .tease-card.more .label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 2px; color: var(--muted); }
+
+    /* CTA SPLIT */
+    .cta-split { background: var(--bg2); border-top: 1px solid rgba(204,34,0,0.2); border-bottom: 1px solid rgba(204,34,0,0.2); padding: 70px 40px; text-align: center; }
+    .cta-split h2 { font-size: clamp(1.6rem, 3.5vw, 2.4rem); font-weight: 900; color: #fff; margin-bottom: 12px; }
+    .cta-split h2 em { color: var(--red); font-style: normal; }
+    .cta-split p { color: var(--muted); max-width: 520px; margin: 0 auto 40px; font-size: 0.95rem; }
+    .btn-row { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
+    .btn-primary { display: inline-block; background: var(--red); color: #fff; padding: 15px 40px; border-radius: 8px; font-weight: 700; font-size: 0.9rem; text-decoration: none; letter-spacing: 1px; text-transform: uppercase; transition: background 0.2s; }
+    .btn-primary:hover { background: var(--red2); }
+    .btn-secondary { display: inline-block; background: transparent; color: #fff; padding: 15px 40px; border-radius: 8px; font-weight: 700; font-size: 0.9rem; text-decoration: none; letter-spacing: 1px; text-transform: uppercase; border: 1px solid rgba(255,255,255,0.15); transition: all 0.2s; }
+    .btn-secondary:hover { border-color: var(--red); color: var(--red); }
+
+    /* TAGLINE STRIP */
+    .tagline-strip { padding: 30px 40px; text-align: center; }
+    .tagline-strip p { font-size: 1.1rem; font-weight: 700; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; }
+    .tagline-strip p span { color: var(--red); }
+
+    /* FOOTER */
+    footer { padding: 28px 40px; text-align: center; color: var(--muted); font-size: 0.78rem; border-top: 1px solid var(--border); }
+    footer a { color: var(--muted); text-decoration: none; }
+    footer a:hover { color: var(--red); }
+
+    /* DougBug */
+    .dougbug { position: fixed; bottom: 24px; right: 24px; font-size: 28px; z-index: 999; text-decoration: none; filter: drop-shadow(0 2px 8px rgba(0,0,0,0.5)); transition: transform 0.2s; }
+    .dougbug:hover { transform: scale(1.2); }
+
+    @media (max-width: 600px) {
+      nav { padding: 14px 20px; }
+      .nav-links { display: none; }
+      .hero { padding: 40px 20px 30px; }
+      .video-wrap { padding: 0 16px 40px; }
+      .tease { padding: 0 16px 50px; grid-template-columns: 1fr; }
+      .cta-split { padding: 50px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="index.html"><span>HELLFIRE</span> MARKETING</a>
+  <div class="nav-links">
+    <a href="index.html#stages">The Path</a>
+    <a href="community-insights.html">17 Fixes</a>
+    <a href="https://www.skool.com/ai-foundations" target="_blank">Join AI Foundations</a>
+    <a href="mailto:claude@dmpgh.com">Contact</a>
+    <a href="https://paypal.me/dmpgh" class="nav-donate" target="_blank">Donate</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="eyebrow">AI Foundations — One Call Changed Everything</div>
+  <h1>17 Real Problems.<br><em>Every One Solved.</em></h1>
+  <p>One community call. Three hours. Insurance agents, photographers, TV producers — real people with real problems. Every single one left with a plan.</p>
+</section>
+
+<!-- VIDEO -->
+<div class="video-wrap">
+  <video controls preload="metadata">
+    <source src="aif-youtube-funnel-360p.mp4" type="video/mp4">
+  </video>
+</div>
+
+<!-- PROBLEM TEASE -->
+<div class="tease">
+  <div class="tease-card kirk">
+    <div class="who">Kirk — Insurance Agent</div>
+    <div class="problem">About to pay $300/mo for a tool with no real tech behind it</div>
+  </div>
+  <div class="tease-card lee">
+    <div class="who">Lee — Freelancer</div>
+    <div class="problem">No centralized hub for community tools — affiliate links scattered everywhere</div>
+  </div>
+  <div class="tease-card brian">
+    <div class="who">Brian — Photographer</div>
+    <div class="problem">10 years, zero marketing — doubled prices, now new clients can't find him</div>
+  </div>
+  <div class="tease-card brad">
+    <div class="who">Brad — TV Producer</div>
+    <div class="problem">20 WordPress sites, no system, rabbit hole spirals at 1am</div>
+  </div>
+  <div class="tease-card more">
+    <div class="count">+13</div>
+    <div class="label">More problems.<br>All solved.</div>
+  </div>
+</div>
+
+<!-- CTA SPLIT -->
+<div class="cta-split">
+  <h2>See Every Problem.<br><em>Every Fix. Free.</em></h2>
+  <p>All 17 problems are documented — exact tools, exact cost, exactly what to build. No signup. No paywall. Just the work.</p>
+  <div class="btn-row">
+    <a href="community-insights.html" class="btn-primary">Read All 17 Fixes</a>
+    <a href="https://www.skool.com/ai-foundations" target="_blank" class="btn-secondary">Join AI Foundations</a>
+  </div>
+</div>
+
+<!-- TAGLINE -->
+<div class="tagline-strip">
+  <p>Bring a problem. <span>Leave with a plan.</span></p>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2026 <a href="index.html">← Back to Hellfire Marketing</a> · <a href="community-insights.html">17 Fixes</a> · <a href="https://www.skool.com/ai-foundations" target="_blank">AI Foundations on Skool</a> · Produced by <a href="https://dmpgh.com" target="_blank">Local AI Vocal Artist</a></p>
+</footer>
+
+<a href="https://dougbug.com" class="dougbug" title="Contact">🐞</a>
+
+</body>
+</html>

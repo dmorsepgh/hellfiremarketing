@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Custom Software Readiness Score — 2 Min Assessment</title>
+<style>
+  :root {
+    --bg: #08040f;
+    --bg2: #110826;
+    --purple: #7c3aed;
+    --purple2: #a855f7;
+    --blue: #60a5fa;
+    --muted: #6b7280;
+    --text: #f1f5f9;
+    --card: #13082a;
+    --border: rgba(124,58,237,.25);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; }
+
+  /* ── LANDING ── */
+  #page-landing { display: flex; }
+  .land-left {
+    flex: 1; display: flex; flex-direction: column; justify-content: center;
+    padding: 80px 60px 80px 10vw; max-width: 620px;
+  }
+  .land-right {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at 60% 50%, rgba(124,58,237,.18) 0%, transparent 70%);
+    min-height: 100vh; position: relative;
+  }
+  .eyebrow {
+    font-size: 11px; letter-spacing: 4px; text-transform: uppercase;
+    color: var(--purple2); margin-bottom: 20px;
+    background: rgba(124,58,237,.12); display: inline-block;
+    padding: 6px 14px; border-radius: 20px; border: 1px solid var(--border);
+  }
+  h1 { font-size: clamp(2rem,3.8vw,3.6rem); font-weight: 800; line-height: 1.1; margin-bottom: 20px; }
+  h1 .hl { color: var(--blue); }
+  .sub { font-size: 1.05rem; color: var(--muted); line-height: 1.75; margin-bottom: 40px; max-width: 460px; }
+  .start-btn {
+    background: var(--purple); color: #fff; border: none;
+    padding: 20px 36px; font-size: 1.1rem; font-weight: 700;
+    border-radius: 10px; cursor: pointer;
+    box-shadow: 0 4px 30px rgba(124,58,237,.4);
+    transition: all .2s; display: inline-block;
+  }
+  .start-btn:hover { background: #9333ea; transform: translateY(-2px); box-shadow: 0 8px 40px rgba(124,58,237,.5); }
+  .trust-row { display: flex; gap: 32px; margin-top: 32px; }
+  .trust-item { font-size: 0.78rem; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .trust-item span { color: #4ade80; font-weight: 700; }
+
+  /* score preview badge */
+  .score-preview {
+    background: rgba(13,7,24,.9); border: 1px solid var(--border);
+    border-radius: 16px; padding: 28px 32px; text-align: center;
+    box-shadow: 0 0 60px rgba(88,28,235,.2);
+  }
+  .score-ring {
+    width: 120px; height: 120px; margin: 0 auto 16px;
+    position: relative; display: flex; align-items: center; justify-content: center;
+  }
+  .score-ring svg { position: absolute; top: 0; left: 0; transform: rotate(-90deg); }
+  .score-ring .num { font-size: 2.2rem; font-weight: 800; color: #fff; position: relative; z-index: 1; }
+  .score-ring .den { font-size: 1rem; color: var(--muted); }
+  .score-label { color: var(--purple2); font-weight: 700; font-size: 0.85rem; letter-spacing: 2px; text-transform: uppercase; }
+  .score-desc { color: var(--muted); font-size: 0.82rem; margin-top: 6px; }
+
+  /* ── QUIZ ── */
+  #page-quiz { display: none; min-height: 100vh; padding: 60px 20px; }
+  .quiz-wrap { max-width: 680px; margin: 0 auto; }
+  .progress-bar { background: rgba(124,58,237,.15); border-radius: 8px; height: 6px; margin-bottom: 48px; }
+  .progress-fill { height: 100%; background: var(--purple); border-radius: 8px; transition: width .4s ease; }
+  .q-counter { font-size: 0.75rem; color: var(--muted); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 12px; }
+  .q-text { font-size: clamp(1.3rem,2.5vw,1.9rem); font-weight: 700; line-height: 1.35; margin-bottom: 12px; }
+  .q-sub { font-size: 0.92rem; color: var(--muted); margin-bottom: 36px; line-height: 1.6; }
+  .options { display: flex; flex-direction: column; gap: 14px; }
+  .opt {
+    background: var(--card); border: 1.5px solid var(--border);
+    border-radius: 12px; padding: 18px 22px;
+    cursor: pointer; transition: all .15s;
+    display: flex; align-items: center; gap: 16px;
+    font-size: 1rem;
+  }
+  .opt:hover { border-color: var(--purple2); background: rgba(124,58,237,.12); }
+  .opt.selected { border-color: var(--purple2); background: rgba(124,58,237,.2); }
+  .opt-letter {
+    width: 32px; height: 32px; border-radius: 50%;
+    border: 1.5px solid var(--border); display: flex;
+    align-items: center; justify-content: center;
+    font-size: 0.8rem; font-weight: 700; color: var(--muted);
+    flex-shrink: 0; transition: all .15s;
+  }
+  .opt.selected .opt-letter { background: var(--purple); border-color: var(--purple); color: #fff; }
+  .opt-label { font-weight: 600; }
+  .opt-desc { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+  .quiz-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 36px; }
+  .btn-back { background: none; border: 1px solid var(--border); color: var(--muted); padding: 12px 24px; border-radius: 8px; cursor: pointer; font-size: 0.9rem; transition: all .15s; }
+  .btn-back:hover { border-color: var(--purple); color: #fff; }
+  .btn-next { background: var(--purple); color: #fff; border: none; padding: 14px 36px; border-radius: 8px; cursor: pointer; font-size: 1rem; font-weight: 700; transition: all .15s; opacity: .4; pointer-events: none; }
+  .btn-next.active { opacity: 1; pointer-events: all; }
+  .btn-next.active:hover { background: #9333ea; }
+
+  /* ── CONTACT (step 12) ── */
+  .contact-form input {
+    width: 100%; background: var(--card); border: 1.5px solid var(--border);
+    color: var(--text); padding: 16px 18px; border-radius: 10px;
+    font-size: 1rem; margin-bottom: 14px; outline: none; transition: border-color .2s;
+  }
+  .contact-form input:focus { border-color: var(--purple2); }
+  .contact-form input[name="website"] { position: absolute; left: -9999px; opacity: 0; }
+
+  /* ── RESULTS ── */
+  #page-results { display: none; min-height: 100vh; padding: 80px 20px; }
+  .results-wrap { max-width: 720px; margin: 0 auto; }
+  .result-hero { text-align: center; margin-bottom: 60px; }
+  .big-score { margin: 0 auto 24px; width: 160px; height: 160px; position: relative; display: flex; align-items: center; justify-content: center; }
+  .big-score svg { position: absolute; top: 0; left: 0; transform: rotate(-90deg); }
+  .big-score .sn { font-size: 3rem; font-weight: 800; position: relative; z-index: 1; }
+  .big-score .sd { font-size: 1.1rem; color: var(--muted); }
+  .tier-badge { display: inline-block; padding: 8px 22px; border-radius: 20px; font-weight: 700; font-size: 0.9rem; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 16px; }
+  .tier-high   { background: rgba(34,197,94,.15); color: #4ade80; border: 1px solid rgba(34,197,94,.3); }
+  .tier-mid    { background: rgba(251,191,36,.15); color: #fbbf24; border: 1px solid rgba(251,191,36,.3); }
+  .tier-low    { background: rgba(239,68,68,.15);  color: #f87171; border: 1px solid rgba(239,68,68,.3); }
+  .result-h2 { font-size: clamp(1.6rem,3vw,2.4rem); font-weight: 800; margin-bottom: 12px; }
+  .result-p { color: var(--muted); font-size: 1rem; line-height: 1.75; max-width: 560px; margin: 0 auto 40px; }
+  .next-steps { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 36px; margin-bottom: 32px; }
+  .next-steps h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 20px; color: var(--purple2); }
+  .step { display: flex; gap: 16px; margin-bottom: 18px; align-items: flex-start; }
+  .step-num { width: 32px; height: 32px; border-radius: 50%; background: rgba(124,58,237,.2); border: 1px solid var(--purple); display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; color: var(--purple2); flex-shrink: 0; }
+  .step-body strong { display: block; font-size: 0.95rem; margin-bottom: 4px; }
+  .step-body p { font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+  /* Fun buttons */
+  .fun-btn {
+    padding: 15px 30px; border-radius: 10px; font-size: 0.95rem;
+    font-weight: 700; cursor: pointer; position: relative;
+    overflow: hidden; transition: all .25s cubic-bezier(.34,1.56,.64,1);
+    letter-spacing: .3px;
+  }
+  .fun-btn::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(120deg, transparent 0%, rgba(255,255,255,.12) 50%, transparent 100%);
+    transform: translateX(-100%); transition: transform .4s ease;
+  }
+  .fun-btn:hover::before { transform: translateX(100%); }
+  .fun-retake {
+    background: transparent; border: 1.5px solid #7c3aed; color: #a78bfa;
+  }
+  .fun-retake:hover {
+    background: rgba(124,58,237,.2); border-color: #a78bfa; color: #e9d5ff;
+    transform: translateY(-3px) scale(1.03);
+    box-shadow: 0 8px 25px rgba(124,58,237,.4);
+  }
+  .fun-retake:active { transform: scale(.97); }
+  .fun-home {
+    background: transparent; border: 1.5px solid rgba(255,255,255,.12); color: #6b7280;
+  }
+  .fun-home:hover {
+    background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.35); color: #f1f5f9;
+    transform: translateY(-3px) scale(1.03);
+    box-shadow: 0 8px 20px rgba(0,0,0,.3);
+  }
+  .fun-home:active { transform: scale(.97); }
+
+  .cta-final { text-align: center; }
+  .cta-final a { display: inline-block; background: var(--purple); color: #fff; padding: 18px 40px; border-radius: 10px; font-weight: 700; font-size: 1rem; text-decoration: none; transition: all .2s; box-shadow: 0 4px 30px rgba(124,58,237,.4); }
+  .cta-final a:hover { background: #9333ea; transform: translateY(-2px); }
+  .cta-sub { font-size: 0.78rem; color: var(--muted); margin-top: 12px; }
+
+  /* nav */
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 50; padding: 18px 40px; display: flex; justify-content: space-between; align-items: center; background: rgba(8,4,15,.8); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(124,58,237,.1); }
+  .nav-logo { font-weight: 900; font-size: 1rem; letter-spacing: 2px; color: #fff; }
+  .nav-logo span { color: var(--purple2); }
+  .nav-cta { font-size: 0.78rem; color: var(--muted); }
+
+  /* ── BELOW FOLD ── */
+  .below-fold { background: var(--bg2); border-top: 1px solid var(--border); padding: 80px 10vw; }
+  .bf-label { font-size: 0.7rem; letter-spacing: 4px; text-transform: uppercase; color: var(--muted); margin-bottom: 16px; }
+  .bf-h2 { font-size: clamp(1.6rem,3vw,2.4rem); font-weight: 800; margin-bottom: 16px; }
+  .bf-h2 span { color: var(--purple2); }
+  .bf-sub { color: var(--muted); font-size: 1rem; max-width: 560px; line-height: 1.75; margin-bottom: 56px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px,1fr)); gap: 24px; margin-bottom: 72px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 28px;
+    transition: border-color .2s, transform .2s;
+  }
+  .card:hover { border-color: var(--purple); transform: translateY(-3px); }
+  .card-icon { font-size: 1.8rem; margin-bottom: 16px; }
+  .card-title { font-size: 1rem; font-weight: 700; margin-bottom: 8px; }
+  .card-body { font-size: 0.87rem; color: var(--muted); line-height: 1.7; }
+  .familiar-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 72px; }
+  .fam-item {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px 24px;
+    display: flex; align-items: flex-start; gap: 14px;
+  }
+  .fam-check { color: #f87171; font-size: 1.1rem; margin-top: 2px; flex-shrink: 0; }
+  .fam-text { font-size: 0.9rem; color: var(--muted); line-height: 1.6; }
+  .fam-text strong { color: var(--text); display: block; margin-bottom: 4px; }
+  .how-works { display: grid; grid-template-columns: repeat(3,1fr); gap: 32px; }
+  .hw-step { text-align: center; }
+  .hw-num { width: 52px; height: 52px; border-radius: 50%; background: rgba(124,58,237,.15); border: 1px solid var(--purple); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; font-weight: 800; color: var(--purple2); margin: 0 auto 16px; }
+  .hw-title { font-size: 1rem; font-weight: 700; margin-bottom: 8px; }
+  .hw-body { font-size: 0.85rem; color: var(--muted); line-height: 1.7; }
+  .section-divider { border: none; border-top: 1px solid var(--border); margin: 64px 0; }
+
+  @media (max-width: 768px) {
+    #page-landing { flex-direction: column; }
+    .land-left { padding: 100px 24px 40px; max-width: 100%; }
+    .land-right { min-height: 300px; }
+    .trust-row { flex-wrap: wrap; gap: 16px; }
+    .familiar-grid { grid-template-columns: 1fr; }
+    .how-works { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">HELLFIRE <span>MARKETING</span></div>
+  <div class="nav-cta">hellfiremarketing.com</div>
+</nav>
+
+<!-- ═══ PAGE 1: LANDING ═══ -->
+<div id="page-landing" style="padding-top:64px; min-height:100vh;">
+
+  <div class="land-left">
+    <span class="eyebrow">Custom Software Readiness</span>
+    <h1>Software built for how<br>your business <span class="hl">actually works.</span></h1>
+    <p class="sub">Stop forcing your operations into tools made for someone else. In 2 minutes, find out whether custom software is worth it for you — and exactly where you're losing time.</p>
+    <button class="start-btn" onclick="startQuiz()">Get My Readiness Score — Free →</button>
+    <div style="margin-top:16px;">
+      <button onclick="document.getElementById('vid-modal').style.display='flex'" style="background:none;border:none;color:#a78bfa;font-size:0.9rem;cursor:pointer;padding:0;display:flex;align-items:center;gap:8px;transition:color .2s;" onmouseover="this.style.color='#c4b5fd'" onmouseout="this.style.color='#a78bfa'">
+        <span style="width:32px;height:32px;border-radius:50%;border:1.5px solid #7c3aed;display:flex;align-items:center;justify-content:center;font-size:0.75rem;">▶</span>
+        Why traditional coding is dead — 90 sec
+      </button>
+    </div>
+    <div class="trust-row">
+      <div class="trust-item"><span>✓</span> Free</div>
+      <div class="trust-item"><span>✓</span> 2 minutes</div>
+      <div class="trust-item"><span>✓</span> Results instantly</div>
+      <div class="trust-item"><span>✓</span> No sales call required</div>
+    </div>
+  </div>
+
+  <div class="land-right" style="overflow:visible; padding:0; position:relative;">
+    <iframe src="robot.html?embed=1"
+      style="width:620px; height:680px; border:none; background:transparent; overflow:visible; pointer-events:all;"
+      scrolling="no"
+      id="robot-frame">
+    </iframe>
+  </div>
+
+</div>
+
+<!-- ═══ BELOW FOLD ═══ -->
+<div class="below-fold" id="below-fold">
+
+  <!-- Sound familiar? -->
+  <div class="bf-label">Sound Familiar?</div>
+  <h2 class="bf-h2">Your tools weren't built <span>for your business.</span></h2>
+  <p class="bf-sub">Off-the-shelf software is designed for the average business. Yours isn't average. Here's what that mismatch looks like in the real world.</p>
+
+  <div class="familiar-grid">
+    <div class="fam-item">
+      <div class="fam-check">✗</div>
+      <div class="fam-text"><strong>You're running 6+ tools that don't talk to each other</strong>Someone on your team moves data between systems manually every single day.</div>
+    </div>
+    <div class="fam-item">
+      <div class="fam-check">✗</div>
+      <div class="fam-text"><strong>You've tried Salesforce, HubSpot, Monday — none fit</strong>Close, but always missing the one thing your operation actually needs.</div>
+    </div>
+    <div class="fam-item">
+      <div class="fam-check">✗</div>
+      <div class="fam-text"><strong>Scaling means hiring more people, not building smarter systems</strong>Every new client adds headcount instead of just adding workflow.</div>
+    </div>
+    <div class="fam-item">
+      <div class="fam-check">✗</div>
+      <div class="fam-text"><strong>Errors and rework eat 20–30% of your team's week</strong>Not because people are bad at their jobs — because the system forces it.</div>
+    </div>
+  </div>
+
+  <hr class="section-divider">
+
+  <!-- What you get -->
+  <div class="bf-label">What You Get</div>
+  <h2 class="bf-h2">The assessment takes <span>2 minutes.</span></h2>
+  <p class="bf-sub">Answer 11 questions about your operation. Get a scored readiness report instantly — no email required until results.</p>
+
+  <div class="cards">
+    <div class="card">
+      <div class="card-icon">📊</div>
+      <div class="card-title">Your Readiness Score</div>
+      <div class="card-body">A 0–100 score built from 11 operational data points. Tells you exactly how ready your business is for custom software — and why.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🎯</div>
+      <div class="card-title">Your Tier Classification</div>
+      <div class="card-body">Strong Fit, High Opportunity, or Build the Foundation. Each tier comes with a specific action plan — not generic advice.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🗺️</div>
+      <div class="card-title">Personalized Next Steps</div>
+      <div class="card-body">Based on your answers, you'll get 3–4 concrete actions ranked by ROI. Specific to your operation, not a template.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🤖</div>
+      <div class="card-title">AI-Built in 12 Minutes</div>
+      <div class="card-body">This entire site — the quiz, the scoring engine, the results logic — was built with AI in 12 minutes. That's the point.</div>
+    </div>
+  </div>
+
+  <hr class="section-divider">
+
+  <!-- How it works -->
+  <div class="bf-label">How It Works</div>
+  <h2 class="bf-h2" style="margin-bottom:40px;">Three steps. <span>Two minutes.</span></h2>
+  <div class="how-works">
+    <div class="hw-step">
+      <div class="hw-num">1</div>
+      <div class="hw-title">Answer 11 Questions</div>
+      <div class="hw-body">Each question maps to a real operational variable — rework cost, tool sprawl, integration gaps, scale ceiling, urgency.</div>
+    </div>
+    <div class="hw-step">
+      <div class="hw-num">2</div>
+      <div class="hw-title">Get Your Score Instantly</div>
+      <div class="hw-body">Your answers are scored in real time. No waiting. No email drip. You see your readiness score the moment you finish.</div>
+    </div>
+    <div class="hw-step">
+      <div class="hw-num">3</div>
+      <div class="hw-title">Know Your Next Move</div>
+      <div class="hw-body">Walk away with a tier classification, a score breakdown, and 3–4 actions ranked by impact for your specific situation.</div>
+    </div>
+  </div>
+
+  <div style="text-align:center; margin-top:60px;">
+    <button class="start-btn" onclick="startQuiz()">Take the Assessment — Free →</button>
+  </div>
+
+</div>
+
+<!-- ═══ PAGE 2: QUIZ ═══ -->
+<div id="page-quiz" style="padding-top:80px;">
+  <div class="quiz-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="progress" style="width:9%"></div></div>
+    <div class="q-counter" id="q-counter">Question 1 of 11</div>
+    <div class="q-text" id="q-text"></div>
+    <div class="q-sub" id="q-sub"></div>
+    <div class="options" id="options"></div>
+    <div class="quiz-nav">
+      <button class="btn-back" id="btn-back" onclick="prevQ()" style="visibility:hidden">← Back</button>
+      <div style="display:flex; gap:12px; align-items:center;">
+        <button onclick="showPage('page-landing'); window.scrollTo({top:0,behavior:'smooth'})" style="background:none; border:none; color:#4b5563; font-size:0.8rem; cursor:pointer; padding:8px; text-decoration:underline;">✕ Exit</button>
+        <button class="btn-next" id="btn-next" onclick="nextQ()">Continue →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PAGE 3: RESULTS ═══ -->
+<div id="page-results" style="padding-top:80px;">
+  <div class="results-wrap">
+    <div class="result-hero">
+      <div class="big-score" id="big-score">
+        <svg width="160" height="160" viewBox="0 0 160 160">
+          <circle cx="80" cy="80" r="68" fill="none" stroke="rgba(124,58,237,.15)" stroke-width="12"/>
+          <circle cx="80" cy="80" r="68" fill="none" stroke="#7c3aed" stroke-width="12"
+            stroke-dasharray="427" id="score-arc" stroke-dashoffset="427" stroke-linecap="round"/>
+        </svg>
+        <div><span class="sn" id="score-num">0</span><span class="sd">/100</span></div>
+      </div>
+      <div class="tier-badge" id="tier-badge"></div>
+      <h2 class="result-h2" id="result-h2"></h2>
+      <p class="result-p" id="result-p"></p>
+    </div>
+    <div class="next-steps" id="next-steps"></div>
+    <div style="display:flex; gap:16px; justify-content:center; margin-bottom:32px; flex-wrap:wrap;">
+      <button class="fun-btn fun-retake" onclick="startQuiz()">↺ Retake the Assessment</button>
+      <button class="fun-btn fun-home" onclick="showPage('page-landing'); window.scrollTo({top:0,behavior:'smooth'})">⬅ Back to Home</button>
+    </div>
+    <div class="cta-final">
+      <a href="https://www.skool.com/ai-foundations/about?ref=a9a787bcc7f846e5a81ba41e85a9b7ab" target="_blank">
+        Learn to Build This Yourself →
+      </a>
+      <div class="cta-sub">AI Foundations · Hellfire Marketing · hellfiremarketing.com</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+//  QUESTIONS  (11 total + contact)
+// ══════════════════════════════════════════════
+const QUESTIONS = [
+  {
+    text: "What's the cost of errors or rework from your current setup?",
+    sub: "Include time spent fixing mistakes, re-entering data, chasing down discrepancies.",
+    opts: [
+      { letter:"A", label:"Negligible",  desc:"Rarely happens, minor when it does", score:0 },
+      { letter:"B", label:"Noticeable",  desc:"Happens weekly, costs us a few hours", score:1 },
+      { letter:"C", label:"Significant", desc:"Major time drain, affects output quality", score:2 },
+      { letter:"D", label:"Constant",    desc:"It's an ongoing crisis — we can't scale like this", score:3 },
+    ]
+  },
+  {
+    text: "How much of your team's day is spent on manual, repetitive tasks?",
+    sub: "Data entry, copy-paste between tools, manual reporting, follow-up emails.",
+    opts: [
+      { letter:"A", label:"Under 10%",   desc:"Well automated already", score:0 },
+      { letter:"B", label:"10–25%",      desc:"Some manual work but manageable", score:1 },
+      { letter:"C", label:"25–50%",      desc:"Significant time lost every day", score:2 },
+      { letter:"D", label:"Over 50%",    desc:"Half the day is admin busywork", score:3 },
+    ]
+  },
+  {
+    text: "How many different tools does your team switch between to complete one workflow?",
+    sub: "CRM, spreadsheets, email, project management, invoicing, etc.",
+    opts: [
+      { letter:"A", label:"1–2 tools",   desc:"Clean, streamlined stack", score:0 },
+      { letter:"B", label:"3–4 tools",   desc:"Some switching but workable", score:1 },
+      { letter:"C", label:"5–7 tools",   desc:"Constant context switching", score:2 },
+      { letter:"D", label:"8+ tools",    desc:"Complete chaos — things fall through gaps", score:3 },
+    ]
+  },
+  {
+    text: "Do your current tools talk to each other, or does someone have to move the data manually?",
+    sub: "Think about the handoff between sales, operations, and billing.",
+    opts: [
+      { letter:"A", label:"Fully integrated",   desc:"Everything syncs automatically", score:0 },
+      { letter:"B", label:"Mostly connected",   desc:"A few manual steps but mostly automated", score:1 },
+      { letter:"C", label:"Partially",          desc:"Someone moves data between systems daily", score:2 },
+      { letter:"D", label:"Almost nothing talks", desc:"Manual transfer is the entire process", score:3 },
+    ]
+  },
+  {
+    text: "How often do clients or customers experience delays or mistakes caused by your internal systems?",
+    sub: "Wrong info delivered, slow responses, lost requests.",
+    opts: [
+      { letter:"A", label:"Rarely",          desc:"Our systems rarely affect the client experience", score:0 },
+      { letter:"B", label:"Occasionally",    desc:"A few incidents per month", score:1 },
+      { letter:"C", label:"Regularly",       desc:"It's a known issue we're managing", score:2 },
+      { letter:"D", label:"Constantly",      desc:"Our systems are actively hurting our reputation", score:3 },
+    ]
+  },
+  {
+    text: "What's your biggest barrier to growth right now?",
+    sub: "Be honest — this one shapes your entire recommendation.",
+    opts: [
+      { letter:"A", label:"Finding more clients",   desc:"Pipeline and lead gen", score:0 },
+      { letter:"B", label:"Delivering consistently", desc:"Quality and capacity", score:2 },
+      { letter:"C", label:"Internal chaos",         desc:"Operations can't keep up", score:3 },
+      { letter:"D", label:"Hiring the right people", desc:"Team scaling issues", score:1 },
+    ]
+  },
+  {
+    text: "If you doubled your client volume tomorrow, what would break first?",
+    sub: "This reveals where your real operational ceiling is.",
+    opts: [
+      { letter:"A", label:"Nothing — we're built to scale", desc:"Bring it on", score:0 },
+      { letter:"B", label:"Onboarding process",            desc:"Too manual and slow", score:2 },
+      { letter:"C", label:"Communication and follow-up",   desc:"Things would fall through", score:2 },
+      { letter:"D", label:"Everything — we're already maxed", desc:"We can't add more without more people", score:3 },
+    ]
+  },
+  {
+    text: "Have you tried off-the-shelf software solutions that didn't work for your business?",
+    sub: "Think Salesforce, HubSpot, Monday, Notion, Airtable, etc.",
+    opts: [
+      { letter:"A", label:"No — we haven't tried yet",        desc:"Still evaluating", score:0 },
+      { letter:"B", label:"Yes — one or two, they didn't fit", desc:"Close but not right", score:2 },
+      { letter:"C", label:"Yes — several, nothing worked",    desc:"We've tried and failed multiple times", score:3 },
+      { letter:"D", label:"We use them and they're fine",     desc:"Current tools work for now", score:0 },
+    ]
+  },
+  {
+    text: "What's your annual revenue range?",
+    sub: "Helps us calibrate whether custom software ROI makes sense for your scale.",
+    opts: [
+      { letter:"A", label:"Under $250K",  desc:"Early stage", score:0 },
+      { letter:"B", label:"$250K–$1M",   desc:"Growing", score:1 },
+      { letter:"C", label:"$1M–$5M",     desc:"Scaling", score:2 },
+      { letter:"D", label:"$5M+",        desc:"Enterprise", score:3 },
+    ]
+  },
+  {
+    text: "How urgently do you need a solution?",
+    sub: "Timeline matters for scoping and prioritization.",
+    opts: [
+      { letter:"A", label:"Just exploring",        desc:"No rush, doing research", score:0 },
+      { letter:"B", label:"Within 6 months",       desc:"Planning ahead", score:1 },
+      { letter:"C", label:"Within 90 days",        desc:"Have a real deadline", score:2 },
+      { letter:"D", label:"As soon as possible",   desc:"This is costing us daily", score:3 },
+    ]
+  },
+  {
+    text: "Which department is your biggest operational bottleneck?",
+    sub: "Where does work pile up, slow down, or fall apart?",
+    opts: [
+      { letter:"A", label:"Sales / Lead Management",    desc:"CRM, follow-up, pipeline visibility", score:1 },
+      { letter:"B", label:"Operations / Fulfillment",   desc:"Delivery, scheduling, project management", score:2 },
+      { letter:"C", label:"Finance / Admin",            desc:"Invoicing, reporting, compliance", score:2 },
+      { letter:"D", label:"Client Communication",      desc:"Onboarding, updates, support", score:2 },
+    ]
+  },
+];
+
+// Contact step
+const CONTACT_STEP = 11;
+
+let current = 0;
+let answers = {};
+const pageLoad = Date.now();
+
+function showPage(id) {
+  ['page-landing','page-quiz','page-results'].forEach(p => {
+    document.getElementById(p).style.display = 'none';
+  });
+  document.getElementById(id).style.display = id === 'page-landing' ? 'flex' : 'block';
+}
+
+function startQuiz() {
+  current = 0;
+  answers = {};
+  showPage('page-quiz');
+  renderQ();
+}
+
+function renderQ() {
+  const total = QUESTIONS.length + 1; // +1 for contact
+  const pct = Math.round((current / total) * 100);
+  document.getElementById('progress').style.width = Math.max(4, pct) + '%';
+  document.getElementById('btn-back').style.visibility = current > 0 ? 'visible' : 'hidden';
+
+  if (current === CONTACT_STEP) {
+    renderContact(); return;
+  }
+
+  const q = QUESTIONS[current];
+  document.getElementById('q-counter').textContent = `Question ${current + 1} of ${QUESTIONS.length}`;
+  document.getElementById('q-text').textContent = q.text;
+  document.getElementById('q-sub').textContent = q.sub;
+
+  const el = document.getElementById('options');
+  el.innerHTML = '';
+  q.opts.forEach((o, i) => {
+    const div = document.createElement('div');
+    div.className = 'opt' + (answers[current] === i ? ' selected' : '');
+    div.innerHTML = `<div class="opt-letter">${o.letter}</div>
+      <div><div class="opt-label">${o.label}</div><div class="opt-desc">${o.desc}</div></div>`;
+    div.onclick = () => selectOpt(i);
+    el.appendChild(div);
+  });
+
+  const btn = document.getElementById('btn-next');
+  btn.textContent = 'Continue →';
+  btn.className = 'btn-next' + (answers[current] !== undefined ? ' active' : '');
+}
+
+function renderContact() {
+  document.getElementById('q-counter').textContent = 'Almost done — just one more thing';
+  document.getElementById('q-text').textContent = 'Where should we send your results?';
+  document.getElementById('q-sub').textContent = 'Your score is ready. Enter your info to see it.';
+  document.getElementById('options').innerHTML = `
+    <div class="contact-form">
+      <input id="cf-name"  type="text"  placeholder="Your name *" required/>
+      <input id="cf-email" type="email" placeholder="Work email *" required/>
+      <input id="cf-biz"   type="text"  placeholder="Company / industry"/>
+      <input name="website" type="text" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;opacity:0;"/>
+    </div>`;
+
+  const btn = document.getElementById('btn-next');
+  btn.textContent = 'See My Score →';
+  btn.className = 'btn-next active';
+  btn.onclick = submitContact;
+
+  // Enable next as user types
+  ['cf-name','cf-email'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', checkContactReady);
+  });
+}
+
+function checkContactReady() {
+  const n = (document.getElementById('cf-name')?.value || '').trim();
+  const e = (document.getElementById('cf-email')?.value || '').trim();
+  const btn = document.getElementById('btn-next');
+  btn.className = 'btn-next' + (n && e ? ' active' : '');
+}
+
+function selectOpt(i) {
+  answers[current] = i;
+  document.querySelectorAll('.opt').forEach((o, idx) => {
+    o.className = 'opt' + (idx === i ? ' selected' : '');
+  });
+  document.getElementById('btn-next').className = 'btn-next active';
+}
+
+function nextQ() {
+  if (current < CONTACT_STEP) {
+    current++;
+    document.getElementById('btn-next').onclick = nextQ;
+    renderQ();
+  }
+}
+
+function prevQ() {
+  if (current > 0) {
+    current--;
+    document.getElementById('btn-next').onclick = current === CONTACT_STEP - 1 ? nextQ : nextQ;
+    renderQ();
+  }
+}
+
+// ══ SCORING ══
+function calcScore() {
+  let total = 0, answered = 0;
+  QUESTIONS.forEach((q, i) => {
+    const sel = answers[i];
+    if (sel !== undefined) { total += q.opts[sel].score; answered++; }
+  });
+  if (answered === 0) return 0;
+  // Use only answered questions in denominator so skipped questions don't deflate score
+  const max = answered * 3;
+  return Math.round((total / max) * 100);
+}
+
+let _submitting = false; // debounce flag
+
+function submitContact() {
+  if (_submitting) return; // block double-submit
+
+  const name  = (document.getElementById('cf-name')?.value  || '').trim();
+  const email = (document.getElementById('cf-email')?.value || '').trim();
+  const biz   = (document.getElementById('cf-biz')?.value   || '').trim();
+  const honey = document.querySelector('input[name="website"]')?.value || '';
+
+  if (!name || !email) { alert('Name and email required.'); return; }
+  if (honey) return; // honeypot — bot
+
+  // Time-based bot check: must have spent at least 4 seconds on page
+  const elapsed = Math.round((Date.now() - pageLoad) / 1000);
+  if (elapsed < 4) return;
+
+  _submitting = true;
+  document.getElementById('btn-next').disabled = true;
+
+  const score = calcScore();
+
+  // Build answer summary
+  const summary = QUESTIONS.map((q, i) => {
+    const sel = answers[i];
+    return sel !== undefined ? `${q.text}: ${q.opts[sel].label}` : '';
+  }).filter(Boolean).join('\n');
+
+  // Parse UTM params once
+  const params = new URLSearchParams(location.search);
+
+  fetch('https://hellfire.dmpgh.com/lead', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      name, email, biz,
+      score,
+      answers_summary: summary,
+      referrer: document.referrer || 'direct',
+      utm_source:   params.get('utm_source')   || '',
+      utm_campaign: params.get('utm_campaign') || '',
+      time_on_page_sec: elapsed,
+      source: 'software-readiness',
+      submitted_at: new Date().toISOString()
+    })
+  }).catch(() => {});
+
+  showResults(score, name);
+}
+
+// ══ RESULTS ══
+function showResults(score, name) {
+  showPage('page-results');
+
+  // Animate score counter
+  const numEl = document.getElementById('score-num');
+  const arc   = document.getElementById('score-arc');
+  const circ  = 427;
+  let n = 0;
+  const step = () => {
+    n = Math.min(n + 2, score);
+    numEl.textContent = n;
+    arc.setAttribute('stroke-dashoffset', circ - (circ * n / 100));
+    if (n < score) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+
+  let tier, badge, h2, p, steps, arcColor;
+
+  if (score >= 65) {
+    tier = 'high';
+    badge = '🔥 Strong Fit';
+    arcColor = '#7c3aed';
+    h2 = `${name ? name.split(' ')[0] + ', you' : 'You'}'re leaving money on the table.`;
+    p = `Your score of ${score}/100 puts you in the top tier — your operation has the complexity and the pain points that custom software is specifically designed to solve. The ROI math works in your favor.`;
+    steps = [
+      { n:1, title:'Audit your top 3 manual workflows', body:'Document every step. Count the hours. This becomes your build brief.' },
+      { n:2, title:'Identify your highest-cost repetition', body:'Where does your team do the same thing more than 10 times per week? That\'s your first module.' },
+      { n:3, title:'Calculate your automation ROI', body:'Hours/week × hourly rate × 52. If it\'s over $15K/year, custom software pays for itself.' },
+      { n:4, title:'Book a systems call', body:'30 minutes with us — we\'ll scope what a phase-one build looks like for your operation.' },
+    ];
+  } else if (score >= 35) {
+    tier = 'mid';
+    badge = '⚡ High Opportunity';
+    arcColor = '#f59e0b';
+    h2 = `You\'re at the tipping point.`;
+    p = `Your score of ${score}/100 shows real operational friction — not critical yet, but you\'re approaching the ceiling where manual processes will prevent you from scaling. Right timing to get ahead of it.`;
+    steps = [
+      { n:1, title:'Map your current workflow on paper', body:'Write every step from lead to delivery. Circle everything a human does that a system could do.' },
+      { n:2, title:'Start with one automation', body:'Pick the task that takes the most time or causes the most errors. Fix that first.' },
+      { n:3, title:'Explore off-the-shelf first', body:'At your scale, a well-configured Airtable or Notion setup may be the right first step before custom.' },
+      { n:4, title:'Revisit in 90 days', body:'Come back when you\'ve hit the ceiling of your current tools — that\'s when custom software ROI kicks in.' },
+    ];
+  } else {
+    tier = 'low';
+    badge = '🌱 Building the Foundation';
+    arcColor = '#60a5fa';
+    h2 = `You\'re not ready — and that\'s fine.`;
+    p = `Your score of ${score}/100 suggests your operation is still finding its process before automating it. Custom software right now would lock in workflows that haven\'t stabilized yet. Focus on process first.`;
+    steps = [
+      { n:1, title:'Document before you automate', body:'You can\'t automate a process you don\'t fully understand yet. Write it all down first.' },
+      { n:2, title:'Learn the fundamentals of AI-assisted operations', body:'AI Foundations is the right starting point — understanding what\'s possible before investing in a build.' },
+      { n:3, title:'Set a 6-month milestone', body:'Define what "operationally ready" looks like for your business. Revisit this assessment then.' },
+    ];
+  }
+
+  arc.setAttribute('stroke', arcColor);
+  document.getElementById('tier-badge').className = 'tier-badge tier-' + tier;
+  document.getElementById('tier-badge').textContent = badge;
+  document.getElementById('result-h2').textContent = h2;
+  document.getElementById('result-p').textContent = p;
+
+  const stepsEl = document.getElementById('next-steps');
+  stepsEl.innerHTML = '<h3>Your Next Steps</h3>' + steps.map(s => `
+    <div class="step">
+      <div class="step-num">${s.n}</div>
+      <div class="step-body"><strong>${s.title}</strong><p>${s.body}</p></div>
+    </div>`).join('');
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+
+<!-- Video modal -->
+<div id="vid-modal" onclick="if(event.target===this){this.style.display='none'; document.getElementById('vid-player').pause()}" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;align-items:center;justify-content:center;padding:20px;">
+  <div style="max-width:720px;width:100%;position:relative;">
+    <button onclick="document.getElementById('vid-modal').style.display='none'; document.getElementById('vid-player').pause()" style="position:absolute;top:-40px;right:0;background:none;border:none;color:#9ca3af;font-size:1.4rem;cursor:pointer;">✕ Close</button>
+    <video id="vid-player" controls style="width:100%;border-radius:12px;display:block;box-shadow:0 0 60px rgba(124,58,237,.3);">
+      <source src="coding_extinct_360p.mp4" type="video/mp4">
+    </video>
+    <p style="text-align:center;font-size:0.78rem;color:#6b7280;margin-top:12px;">Traditional Coding Is Extinct — Built with AI in 12 minutes</p>
+  </div>
+</div>
+</body>
+</html>
